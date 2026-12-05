@@ -1,0 +1,31 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="48" height="48" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Logo">
+<g clip-path="url(#clip0_0_4)">
+<rect width="48" height="48" rx="13.44" fill="url(#paint0_linear_0_4)"/>
+<ellipse id="&#195;&#129;nh s&#195;&#161;ng" cx="24" cy="-4.8" rx="31.2" ry="21.6" fill="white" fill-opacity="0.07"/>
+<g id="Bi&#225;&#187;&#131;u t&#198;&#176;&#225;&#187;&#163;ng">
+<path id="N&#195;&#169;t v&#225;&#186;&#189;" d="M24 14.625V9.375" stroke-width="3.15" stroke-linecap="round" stroke="white"/>
+<path id="N&#195;&#169;t v&#225;&#186;&#189;_2" d="M33.375 24H38.625" stroke-width="3.15" stroke-linecap="round" stroke="white"/>
+<path id="N&#195;&#169;t v&#225;&#186;&#189;_3" opacity="0.55" d="M33.42 29.4375L36.6675 31.3125" stroke-width="2.55" stroke-linecap="round" stroke="white"/>
+<path id="N&#195;&#169;t v&#225;&#186;&#189;_4" opacity="0.55" d="M29.4375 33.42L31.3125 36.6675" stroke-width="2.55" stroke-linecap="round" stroke="white"/>
+<path id="N&#195;&#169;t v&#225;&#186;&#189;_5" d="M24 33.375V38.625" stroke-width="3.15" stroke-linecap="round" stroke="white"/>
+<path id="N&#195;&#169;t v&#225;&#186;&#189;_6" opacity="0.55" d="M18.5625 33.42L16.6875 36.6675" stroke-width="2.55" stroke-linecap="round" stroke="white"/>
+<path id="N&#195;&#169;t v&#225;&#186;&#189;_7" opacity="0.55" d="M14.58 29.4375L11.3325 31.3125" stroke-width="2.55" stroke-linecap="round" stroke="white"/>
+<path id="N&#195;&#169;t v&#225;&#186;&#189;_8" d="M14.625 24H9.375" stroke-width="3.15" stroke-linecap="round" stroke="white"/>
+<path id="N&#195;&#169;t v&#225;&#186;&#189;_9" opacity="0.55" d="M14.58 18.5625L11.3325 16.6875" stroke-width="2.55" stroke-linecap="round" stroke="white"/>
+<path id="N&#195;&#169;t v&#225;&#186;&#189;_10" opacity="0.55" d="M18.5625 14.58L16.6875 11.3325" stroke-width="2.55" stroke-linecap="round" stroke="white"/>
+<path id="N&#195;&#169;t v&#225;&#186;&#189;_11" d="M20.175 24.15L23.175 27.15L30.225 19.35" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<path id="N&#195;&#169;t v&#225;&#186;&#189;_12" d="M33.75 17.925C35.0341 17.925 36.075 16.8841 36.075 15.6C36.075 14.3159 35.0341 13.275 33.75 13.275C32.4659 13.275 31.425 14.3159 31.425 15.6C31.425 16.8841 32.4659 17.925 33.75 17.925Z" fill="#E8B54A"/>
+</g>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="8" y1="8" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+<stop stop-color="#177A5F"/>
+<stop offset="1" stop-color="#073A2D"/>
+</linearGradient>
+<clipPath id="clip0_0_4">
+<rect width="48" height="48" rx="13.44" fill="white"/>
+</clipPath>
+</defs>
+</svg>
