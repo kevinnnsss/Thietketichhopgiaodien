@@ -1,5 +1,5 @@
 export type RootStackParamList = {
-  // Tab Container (holds screens 10, 13, 17, 28)
+  // Tab Container (holds screens 10/10a/10b/12, 13, 17, 28)
   MainTabs: { initialTab?: 'HomeTab' | 'CalendarTab' | 'PayslipsTab' | 'BhxhTab' } | undefined;
 
   // Section 01 · Làm quen · Thiết lập lần đầu (01 - 08)
@@ -14,17 +14,13 @@ export type RootStackParamList = {
 
   // Section 02 · Hằng ngày · Ghi giờ công (09 - 16)
   LockReminder09: undefined;
-  // 10 · Trang chủ (in MainTabs -> HomeTab)
-  // 11 · Ghi giờ (bảng trượt) (modal / screen + sheet)
   LogHours11: { dateKey?: string } | undefined;
   HomeSaved12: undefined;
-  // 13 · Lịch ngày công (in MainTabs -> CalendarTab)
   DayDetail14: { dateKey: string };
   Notifications15: undefined;
   AccountSettings16: undefined;
 
   // Section 03 · Phiếu lương · Đối chiếu (17 - 27)
-  // 17 · Phiếu lương · Danh sách (in MainTabs -> PayslipsTab)
   ScanFrame18: undefined;
   ScanDetected19: undefined;
   PayslipChecking20: undefined;
@@ -37,7 +33,6 @@ export type RootStackParamList = {
   PayslipMatched27: { monthLabel?: string } | undefined;
 
   // Section 04 · BHXH & Hành động (28 - 35)
-  // 28 · Bảo hiểm xã hội (in MainTabs -> BhxhTab)
   BhxhMonthDetail29: { month: number; year?: number };
   ActionSteps30: undefined;
   WriteRequest31: undefined;
@@ -53,7 +48,7 @@ export type RootStackParamList = {
   LegalArt98_39: undefined;
   PrivacyPolicy40: undefined;
 
-  // Section 08 · FairTime · Lịch ca & tiện ích (41 - 48)
+  // Section 08 · FairWork · Lịch ca & tiện ích (41 - 48)
   UtilitiesHub41: undefined;
   WeeklyShift42: undefined;
   ShiftDetail43: { dayLabel?: string } | undefined;
@@ -63,7 +58,7 @@ export type RootStackParamList = {
   OtPlan47: undefined;
   LogReminderSetting48: undefined;
 
-  // Section 09 · FairTime · Nghỉ phép & tổng kết (49 - 56)
+  // Section 09 · FairWork · Nghỉ phép & tổng kết (49 - 56)
   LeaveFund49: undefined;
   CreateLeave50: undefined;
   ReviewLeave51: { date?: string; type?: string; reason?: string } | undefined;
@@ -73,7 +68,7 @@ export type RootStackParamList = {
   Holidays55: undefined;
   MonthlySummary56: undefined;
 
-  // Section 10 · FairTime · Thu nhập & báo cáo (57 - 64)
+  // Section 10 · FairWork · Thu nhập & báo cáo (57 - 64)
   IncomeReport57: undefined;
   IncomeDetail58: undefined;
   Allowances59: undefined;
@@ -83,7 +78,7 @@ export type RootStackParamList = {
   PaydayEstimate63: undefined;
   ExportReport64: undefined;
 
-  // Section 11 · FairTime · BHXH & bằng chứng (65 - 72)
+  // Section 11 · FairWork · BHXH & bằng chứng (65 - 72)
   BhxhProfile65: undefined;
   InputBhxh66: undefined;
   CheckBhxhData67: undefined;
@@ -93,7 +88,7 @@ export type RootStackParamList = {
   EvidenceDetail71: { evidenceId?: string } | undefined;
   BhxhReminder72: undefined;
 
-  // Section 12 · FairTime · Hồ sơ & hỗ trợ (73 - 80)
+  // Section 12 · FairWork · Hồ sơ & hỗ trợ (73 - 80)
   RequestDossier73: undefined;
   DossierDetail74: undefined;
   FollowUpReminder75: undefined;
@@ -103,7 +98,35 @@ export type RootStackParamList = {
   DataManagement79: undefined;
   ExportComplete80: undefined;
 
-  // Interactive Screen Directory (for quick access to all 80 screens)
+  // Section 13 · Cá nhân hóa & Hồ sơ (81 - 85)
+  Profile81: undefined;
+  EditProfile82: undefined;
+  JobInfo83: undefined;
+  PayCycle84: undefined;
+  SalaryConfigSaved85: undefined;
+
+  // Section 14 · Cài đặt nhắc nhở thông minh (86 - 90)
+  ReminderSettings86: undefined;
+  ClockInReminder87: undefined;
+  ClockOutReminder88: undefined;
+  PaydayReminder89: undefined;
+  BhxhCheckReminder90: undefined;
+
+  // Section 15 · Tra cứu cá nhân (91 - 95)
+  PersonalSearch91: undefined;
+  SearchFilter92: undefined;
+  SearchResults93: { query?: string; category?: string } | undefined;
+  WorkRecordDetail94: { dateKey?: string } | undefined;
+  SalaryRecordDetail95: { payslipId?: string } | undefined;
+
+  // Section 16 · Sao lưu & Khôi phục ngoại tuyến (96 - 100)
+  BackupData96: undefined;
+  SelectBackupData97: undefined;
+  PreviewBackup98: undefined;
+  RestoreData99: undefined;
+  RestoreComplete100: undefined;
+
+  // Interactive Screen Directory (for quick access to all 100 screens)
   ScreenDirectory: undefined;
 };
 
@@ -126,8 +149,8 @@ export const SCREEN_CATALOG: ScreenCatalogItem[] = [
   { code: '08', route: 'SetupOtRates08', title: 'Thiết lập · Hệ số tăng ca', section: '01 · Làm quen & Thiết lập' },
 
   { code: '09', route: 'LockReminder09', title: 'Nhắc ghi giờ · Màn hình khoá', section: '02 · Hằng ngày & Ghi giờ' },
-  { code: '10', route: 'MainTabs', params: { initialTab: 'HomeTab' }, title: 'Trang chủ', section: '02 · Hằng ngày & Ghi giờ' },
-  { code: '11', route: 'LogHours11', title: 'Ghi giờ hôm nay', section: '02 · Hằng ngày & Ghi giờ' },
+  { code: '10', route: 'MainTabs', params: { initialTab: 'HomeTab' }, title: 'Trang chủ (4 trạng thái Vào/Ra/Tăng ca/Lưu)', section: '02 · Hằng ngày & Ghi giờ' },
+  { code: '11', route: 'LogHours11', title: 'Ghi giờ tay (bảng trượt)', section: '02 · Hằng ngày & Ghi giờ' },
   { code: '12', route: 'HomeSaved12', title: 'Trang chủ · Đã lưu giờ', section: '02 · Hằng ngày & Ghi giờ' },
   { code: '13', route: 'MainTabs', params: { initialTab: 'CalendarTab' }, title: 'Lịch ngày công', section: '02 · Hằng ngày & Ghi giờ' },
   { code: '14', route: 'DayDetail14', params: { dateKey: '2026-11-21' }, title: 'Chi tiết ngày công', section: '02 · Hằng ngày & Ghi giờ' },
@@ -205,4 +228,28 @@ export const SCREEN_CATALOG: ScreenCatalogItem[] = [
   { code: '78', route: 'ReconcileGuide78', title: 'Hướng dẫn đối chiếu', section: '12 · Hồ sơ & Hỗ trợ' },
   { code: '79', route: 'DataManagement79', title: 'Quản lý dữ liệu', section: '12 · Hồ sơ & Hỗ trợ' },
   { code: '80', route: 'ExportComplete80', title: 'Xuất dữ liệu hoàn tất', section: '12 · Hồ sơ & Hỗ trợ' },
+
+  { code: '81', route: 'Profile81', title: 'Hồ sơ cá nhân', section: '13 · Cá nhân hóa & Hồ sơ' },
+  { code: '82', route: 'EditProfile82', title: 'Sửa hồ sơ cá nhân', section: '13 · Cá nhân hóa & Hồ sơ' },
+  { code: '83', route: 'JobInfo83', title: 'Thông tin công việc', section: '13 · Cá nhân hóa & Hồ sơ' },
+  { code: '84', route: 'PayCycle84', title: 'Chu kỳ & ngày nhận lương', section: '13 · Cá nhân hóa & Hồ sơ' },
+  { code: '85', route: 'SalaryConfigSaved85', title: 'Lưu thiết lập lương', section: '13 · Cá nhân hóa & Hồ sơ' },
+
+  { code: '86', route: 'ReminderSettings86', title: 'Cài đặt nhắc nhở', section: '14 · Nhắc nhở thông minh' },
+  { code: '87', route: 'ClockInReminder87', title: 'Nhắc vào ca', section: '14 · Nhắc nhở thông minh' },
+  { code: '88', route: 'ClockOutReminder88', title: 'Nhắc tan ca & tăng ca', section: '14 · Nhắc nhở thông minh' },
+  { code: '89', route: 'PaydayReminder89', title: 'Nhắc ngày nhận lương', section: '14 · Nhắc nhở thông minh' },
+  { code: '90', route: 'BhxhCheckReminder90', title: 'Nhắc đối chiếu BHXH', section: '14 · Nhắc nhở thông minh' },
+
+  { code: '91', route: 'PersonalSearch91', title: 'Tra cứu cá nhân', section: '15 · Tra cứu cá nhân' },
+  { code: '92', route: 'SearchFilter92', title: 'Bộ lọc tra cứu', section: '15 · Tra cứu cá nhân' },
+  { code: '93', route: 'SearchResults93', title: 'Kết quả tra cứu', section: '15 · Tra cứu cá nhân' },
+  { code: '94', route: 'WorkRecordDetail94', title: 'Chi tiết bản ghi công', section: '15 · Tra cứu cá nhân' },
+  { code: '95', route: 'SalaryRecordDetail95', title: 'Chi tiết bản ghi lương', section: '15 · Tra cứu cá nhân' },
+
+  { code: '96', route: 'BackupData96', title: 'Sao lưu dữ liệu', section: '16 · Sao lưu & Khôi phục' },
+  { code: '97', route: 'SelectBackupData97', title: 'Chọn dữ liệu sao lưu', section: '16 · Sao lưu & Khôi phục' },
+  { code: '98', route: 'PreviewBackup98', title: 'Xem trước bản sao lưu', section: '16 · Sao lưu & Khôi phục' },
+  { code: '99', route: 'RestoreData99', title: 'Khôi phục dữ liệu', section: '16 · Sao lưu & Khôi phục' },
+  { code: '100', route: 'RestoreComplete100', title: 'Khôi phục hoàn tất', section: '16 · Sao lưu & Khôi phục' },
 ];

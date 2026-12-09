@@ -27,12 +27,16 @@ export const UtilitiesHub41: React.FC<NativeStackScreenProps<RootStackParamList,
     { title: 'Thu nhập & báo cáo', route: 'IncomeReport57' },
     { title: 'Hồ sơ BHXH', route: 'BhxhProfile65' },
     { title: 'Hồ sơ đề nghị', route: 'RequestDossier73' },
-    { title: 'Trợ giúp FairTime', route: 'SupportCenter77' },
+    { title: 'Trợ giúp FairWork', route: 'SupportCenter77' },
+    { title: 'Hồ sơ & kỳ lương', route: 'Profile81' },
+    { title: 'Nhắc nhở thông minh', route: 'ReminderSettings86' },
+    { title: 'Tra cứu cá nhân', route: 'PersonalSearch91' },
+    { title: 'Sao lưu & khôi phục', route: 'BackupData96' },
   ];
 
   return (
     <ScreenContainer
-      header={<ScreenHeader title="FairTime" onBack={() => navigation.goBack()} badgeText="41/80" />}
+      header={<ScreenHeader title="FairWork" onBack={() => navigation.goBack()} badgeText="41/100" />}
       footer={
         <View>
           <View style={{ paddingHorizontal: 20, paddingBottom: 12 }}>
@@ -55,7 +59,7 @@ export const UtilitiesHub41: React.FC<NativeStackScreenProps<RootStackParamList,
 
       <Card tone="brand" style={{ gap: 6 }}>
         <AppText variant="subhead" color="rgba(255,255,255,0.85)">
-          FairTime đồng hành
+          FairWork đồng hành
         </AppText>
         <AppText variant="title2" color="#FFFFFF">
           Rõ công · Đủ lương
@@ -81,7 +85,7 @@ export const UtilitiesHub41: React.FC<NativeStackScreenProps<RootStackParamList,
       </View>
 
       <AppButton
-        label="Xem danh mục đủ 80 màn hình"
+        label="Xem danh mục đủ 100 màn hình"
         variant="soft"
         onPress={() => navigation.navigate('ScreenDirectory')}
       />

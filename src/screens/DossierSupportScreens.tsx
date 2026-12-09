@@ -24,7 +24,7 @@ export const RequestDossier73: React.FC<NativeStackScreenProps<RootStackParamLis
 }) => {
   return (
     <ScreenContainer
-      header={<ScreenHeader title="FairTime" onBack={() => navigation.goBack()} badgeText="73/80" />}
+      header={<ScreenHeader title="FairWork" onBack={() => navigation.goBack()} badgeText="73/100" />}
       footer={
         <View>
           <View style={{ paddingHorizontal: 20, paddingBottom: 12 }}>
@@ -235,7 +235,9 @@ export const DataManagement79: React.FC<NativeStackScreenProps<RootStackParamLis
       header={<ScreenHeader title="Quản lý dữ liệu" onBack={() => navigation.goBack()} badgeText="79/80" />}
     >
       <InfoBanner text="Mọi dữ liệu của bạn được lưu trực tiếp trong bộ nhớ điện thoại, không tải lên máy chủ." />
-      <AppButton label="Xuất toàn bộ dữ liệu (.zip / PDF)" onPress={() => navigation.navigate('ExportComplete80')} />
+      <AppButton label="Sao lưu dữ liệu (Mã hoá cục bộ)" onPress={() => navigation.navigate('BackupData96')} />
+      <AppButton label="Khôi phục từ bản sao lưu" variant="secondary" onPress={() => navigation.navigate('RestoreData99')} />
+      <AppButton label="Xuất toàn bộ dữ liệu (.zip / PDF)" variant="soft" onPress={() => navigation.navigate('ExportComplete80')} />
       <AppButton label="Xoá toàn bộ dữ liệu trên máy" variant="danger" onPress={() => setConfirm(true)} />
       <ConfirmModal
         visible={confirm}
@@ -268,7 +270,7 @@ export const ExportComplete80: React.FC<NativeStackScreenProps<RootStackParamLis
         </View>
         <AppText variant="title2" color={Colors.primary}>Đã xuất tệp sao lưu thành công</AppText>
         <AppText variant="subhead" color={Colors.ink2} align="center">
-          File `FairTime_Backup_2026_11.zip` đã được lưu vào thư mục Tệp trên điện thoại của bạn.
+          File `FairWork_Backup_2026_11.zip` đã được lưu vào thư mục Tệp trên điện thoại của bạn.
         </AppText>
       </Card>
     </ScreenContainer>
@@ -294,12 +296,12 @@ export const ScreenDirectory: React.FC<NativeStackScreenProps<RootStackParamList
 
   return (
     <ScreenContainer
-      header={<ScreenHeader title="80 Màn hình FairTime" onBack={() => navigation.goBack()} badgeText="80/80" />}
+      header={<ScreenHeader title="100 Màn hình FairWork" onBack={() => navigation.goBack()} badgeText="100/100" />}
     >
       <TextInput
         value={query}
         onChangeText={setQuery}
-        placeholder="Tìm theo số (01–80) hoặc tên màn hình..."
+        placeholder="Tìm theo số (01–100) hoặc tên màn hình..."
         placeholderTextColor={Colors.ink3}
         style={styles.searchBox}
       />

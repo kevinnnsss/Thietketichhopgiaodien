@@ -63,7 +63,7 @@ export const Splash01: React.FC<NativeStackScreenProps<RootStackParamList, 'Spla
       <FairTimeLogo size={96} variant="white" />
       <View style={{ alignItems: 'center', gap: 6, marginTop: 20 }}>
         <AppText variant="title1" color={Colors.onDark}>
-          FairTime
+          FairWork
         </AppText>
         <AppText variant="subhead" color="rgba(255,255,255,0.78)">
           Đúng giờ công · Đủ tiền lương
@@ -103,7 +103,7 @@ export const Welcome02: React.FC<NativeStackScreenProps<RootStackParamList, 'Wel
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8 }}>
         <FairTimeLogo size={36} variant="brand" />
-        <AppText variant="headline">FairTime</AppText>
+        <AppText variant="headline">FairWork</AppText>
       </View>
 
       {/* Hero preview card matching Figma 02 · Chào mừng */}
@@ -155,7 +155,7 @@ export const Welcome02: React.FC<NativeStackScreenProps<RootStackParamList, 'Wel
           Lương của bạn đã đủ chưa?
         </AppText>
         <AppText variant="callout" color={Colors.ink2}>
-          Ghi giờ làm mỗi ngày, chụp phiếu lương mỗi tháng. FairTime chỉ ra khoản nào có thể bị thiếu và cách đề nghị công ty trả bù.
+          Ghi giờ làm mỗi ngày, chụp phiếu lương mỗi tháng. FairWork chỉ ra khoản nào có thể bị thiếu và cách đề nghị công ty trả bù.
         </AppText>
       </View>
     </ScreenContainer>

@@ -25,16 +25,18 @@ import {
   Trash2,
   Lock,
   Upload,
-  X,
   Scale,
   MoreHorizontal,
   MessageSquare,
   CheckCheck,
   Calendar as CalendarIcon,
+  Search,
+  Database,
+  Play,
 } from 'lucide-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { RootStackParamList } from '../types/navigation';
-import { Colors, Radius, Spacing, Typography } from '../theme/tokens';
+import { Colors, Radius, Typography } from '../theme/tokens';
 import { FairTimeLogo } from '../components/FairTimeLogo';
 import {
   AppButton,
@@ -42,20 +44,25 @@ import {
   BrandSwitch,
   Card,
   ConfirmModal,
+  EndOvertimeModal,
   ListRow,
   ScreenContainer,
   ScreenHeader,
   StatusBadge,
 } from '../components/Primitives';
 import { useAppState } from '../context/AppStateContext';
-import { formatVND } from '../data/mockData';
+import { formatVND, ShiftActionState } from '../data/mockData';
 
 // 09 · Nhắc ghi giờ · Màn hình khoá
 export const LockReminder09: React.FC<NativeStackScreenProps<RootStackParamList, 'LockReminder09'>> = ({
   navigation,
 }) => {
+  const { setShiftActionState } = useAppState();
   return (
-    <LinearGradient colors={['#0E3A2F', '#071F19']} style={{ flex: 1, paddingHorizontal: 20, justifyContent: 'space-between', paddingTop: 68, paddingBottom: 40 }}>
+    <LinearGradient
+      colors={['#0E3A2F', '#071F19']}
+      style={{ flex: 1, paddingHorizontal: 20, justifyContent: 'space-between', paddingTop: 68, paddingBottom: 40 }}
+    >
       <View style={{ alignItems: 'center', gap: 6 }}>
         <AppText variant="subhead" color="rgba(255,255,255,0.75)">
           Thứ Bảy, 21 tháng 11
@@ -67,7 +74,10 @@ export const LockReminder09: React.FC<NativeStackScreenProps<RootStackParamList,
 
       <TouchableOpacity
         activeOpacity={0.9}
-        onPress={() => navigation.navigate('LogHours11', { dateKey: '2026-11-21' })}
+        onPress={() => {
+          setShiftActionState('overtime');
+          navigation.navigate('LogHours11', { dateKey: '2026-11-21' });
+        }}
         style={styles.lockNotification}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -75,7 +85,7 @@ export const LockReminder09: React.FC<NativeStackScreenProps<RootStackParamList,
           <View style={{ flex: 1 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               <AppText variant="caption" color={Colors.onDark} style={{ fontFamily: Typography.headline.fontFamily }}>
-                FairTime
+                FairWork
               </AppText>
               <AppText variant="caption" color="rgba(255,255,255,0.7)">
                 bây giờ
@@ -85,7 +95,7 @@ export const LockReminder09: React.FC<NativeStackScreenProps<RootStackParamList,
               Tan ca rồi · Hôm nay có tăng ca không?
             </AppText>
             <AppText variant="footnote" color="rgba(255,255,255,0.82)" style={{ marginTop: 2 }}>
-              Chạm để ghi giờ trong 10 giây, cuối tháng đối chiếu phiếu lương chuẩn hơn.
+              Chạm để bật đếm giờ tăng ca hoặc ghi nhanh trong 10 giây.
             </AppText>
           </View>
         </View>
@@ -106,12 +116,44 @@ export const LockReminder09: React.FC<NativeStackScreenProps<RootStackParamList,
   );
 };
 
-// 10 · Trang chủ (and 12 · Trang chủ · Đã lưu giờ when today has OT logged)
+// 10 / 10a / 10b / 12 · Trang chủ với 4 trạng thái chấm công một chạm
 export const HomeScreen10: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
-  const { profile, novemberStats, workLogs, unreadCount } = useAppState();
+  const {
+    profile,
+    novemberStats,
+    workLogs,
+    unreadCount,
+    shiftActionState,
+    setShiftActionState,
+    endOtModalVisible,
+    setEndOtModalVisible,
+    saveWorkLog,
+    hourlyRate,
+    showToast,
+  } = useAppState();
   const todayLog = workLogs['2026-11-21'];
-  const hasTodayOt = (todayLog?.otHours || 0) > 0;
+
+  const stateLabels: Array<{ key: ShiftActionState; label: string }> = [
+    { key: 'not_started', label: '10a Chưa vào ca' },
+    { key: 'working', label: '10 Đang làm' },
+    { key: 'overtime', label: '10b Tăng ca' },
+    { key: 'saved', label: '12 Đã lưu' },
+  ];
+
+  const handleQuickAction = () => {
+    if (shiftActionState === 'not_started') {
+      setShiftActionState('working');
+      showToast('Đã chấm vào ca lúc 07:30');
+    } else if (shiftActionState === 'working') {
+      setShiftActionState('overtime');
+      showToast('Đang tính giờ tăng ca từ 16:30');
+    } else if (shiftActionState === 'overtime') {
+      setEndOtModalVisible(true);
+    } else {
+      navigation.navigate('LogHours11', { dateKey: '2026-11-21' });
+    }
+  };
 
   return (
     <ScreenContainer>
@@ -131,7 +173,7 @@ export const HomeScreen10: React.FC = () => {
           style={styles.utilPill}
         >
           <AppText variant="caption" color={Colors.primary} style={{ fontFamily: Typography.headline.fontFamily }}>
-            Tiện ích
+            Tiện ích FairWork
           </AppText>
         </TouchableOpacity>
 
@@ -153,6 +195,29 @@ export const HomeScreen10: React.FC = () => {
         </TouchableOpacity>
       </View>
 
+      {/* Quick 4-state Shift Switcher (mirrors Figma 10a -> 10 -> 10b -> 12) */}
+      <View style={styles.stateBar}>
+        {stateLabels.map((item) => {
+          const active = shiftActionState === item.key;
+          return (
+            <TouchableOpacity
+              key={item.key}
+              onPress={() => setShiftActionState(item.key)}
+              style={[styles.statePill, active && styles.statePillActive]}
+            >
+              <AppText
+                variant="caption"
+                color={active ? Colors.primary : Colors.ink3}
+                style={{ fontSize: 10.5, fontFamily: active ? Typography.headline.fontFamily : Typography.caption.fontFamily }}
+                numberOfLines={1}
+              >
+                {item.label}
+              </AppText>
+            </TouchableOpacity>
+          );
+        })}
+      </View>
+
       {/* Emerald Salary Hero Card */}
       <LinearGradient
         colors={[Colors.primary, Colors.primaryDeep]}
@@ -166,7 +231,7 @@ export const HomeScreen10: React.FC = () => {
           </AppText>
           <View style={styles.onDarkBadge}>
             <AppText variant="caption" color={Colors.onDark}>
-              Đến hôm nay
+              {shiftActionState === 'saved' ? 'Đã cộng tăng ca' : 'Đến hôm nay'}
             </AppText>
           </View>
         </View>
@@ -212,7 +277,7 @@ export const HomeScreen10: React.FC = () => {
         </View>
       </LinearGradient>
 
-      {/* Today Card */}
+      {/* Today Card reflecting 4 states (10a / 10 / 10b / 12) */}
       <Card style={{ gap: 14 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <AppText variant="title3">Hôm nay</AppText>
@@ -221,28 +286,73 @@ export const HomeScreen10: React.FC = () => {
           </AppText>
         </View>
 
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={() => navigation.navigate('DayDetail14', { dateKey: '2026-11-21' })}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
-        >
-          <View style={[styles.squareIcon, { backgroundColor: Colors.primarySoft }]}>
-            <Sun size={20} color={Colors.primary} />
+        {shiftActionState === 'not_started' ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={[styles.squareIcon, { backgroundColor: Colors.primarySoft }]}>
+              <Play size={20} color={Colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText variant="headline" style={{ fontSize: 15 }}>
+                Chưa chấm vào ca hôm nay
+              </AppText>
+              <AppText variant="footnote" color={Colors.ink3}>
+                Ca mặc định: {profile.shiftStart} – {profile.shiftEnd}
+              </AppText>
+            </View>
+            <TouchableOpacity onPress={handleQuickAction} style={styles.quickLogBtn}>
+              <AppText variant="headline" color={Colors.onDark} style={{ fontSize: 13.5 }}>
+                Vào ca
+              </AppText>
+            </TouchableOpacity>
           </View>
-          <View style={{ flex: 1 }}>
-            <AppText variant="headline" style={{ fontSize: 15 }}>
-              {todayLog?.shiftType || 'Ca ngày'} · {todayLog?.startTime || '07:30'} – {todayLog?.endTime || '16:30'}
-            </AppText>
-            <AppText variant="footnote" color={Colors.ink3}>
-              {todayLog?.regularHours || 8} giờ chính · đã ghi lúc {todayLog?.loggedAt || '16:42'}
-            </AppText>
-          </View>
-          <Check size={20} color={Colors.success} strokeWidth={2.5} />
-        </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => navigation.navigate('DayDetail14', { dateKey: '2026-11-21' })}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
+          >
+            <View style={[styles.squareIcon, { backgroundColor: Colors.primarySoft }]}>
+              <Sun size={20} color={Colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText variant="headline" style={{ fontSize: 15 }}>
+                {todayLog?.shiftType || 'Ca ngày'} · {todayLog?.startTime || '07:30'} – {todayLog?.endTime || '16:30'}
+              </AppText>
+              <AppText variant="footnote" color={Colors.ink3}>
+                {shiftActionState === 'working'
+                  ? 'Đang trong ca ngày · Chạm Ra ca khi tan ca'
+                  : `${todayLog?.regularHours || 8} giờ chính · đã ghi lúc ${todayLog?.loggedAt || '16:42'}`}
+              </AppText>
+            </View>
+            <Check size={20} color={Colors.success} strokeWidth={2.5} />
+          </TouchableOpacity>
+        )}
 
         <View style={styles.divider} />
 
-        {hasTodayOt ? (
+        {shiftActionState === 'overtime' ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+            <View style={[styles.squareIcon, { backgroundColor: Colors.warnSoft }]}>
+              <Clock size={20} color={Colors.warn} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <AppText variant="headline" color={Colors.warn} style={{ fontSize: 15 }}>
+                Đang tăng ca · 02:34:18
+              </AppText>
+              <AppText variant="footnote" color={Colors.ink2}>
+                Hệ số ngày thường 150% · Chạm Kết thúc khi về
+              </AppText>
+            </View>
+            <TouchableOpacity
+              onPress={() => setEndOtModalVisible(true)}
+              style={[styles.quickLogBtn, { backgroundColor: '#C26A0A' }]}
+            >
+              <AppText variant="headline" color="#FFFFFF" style={{ fontSize: 13 }}>
+                Kết thúc
+              </AppText>
+            </TouchableOpacity>
+          </View>
+        ) : shiftActionState === 'saved' || (todayLog?.otHours || 0) > 0 ? (
           <TouchableOpacity
             activeOpacity={0.8}
             onPress={() => navigation.navigate('LogHours11', { dateKey: '2026-11-21' })}
@@ -253,13 +363,13 @@ export const HomeScreen10: React.FC = () => {
             </View>
             <View style={{ flex: 1 }}>
               <AppText variant="headline" style={{ fontSize: 15 }}>
-                Tăng ca {todayLog.otHours} giờ · {todayLog.otRate}%
+                Tăng ca {todayLog?.otHours || 3} giờ · {todayLog?.otRate || 150}%
               </AppText>
               <AppText variant="footnote" color={Colors.success}>
-                Đã lưu · +{formatVND(todayLog.otHours * Math.round((profile.baseSalary / (profile.standardDays * profile.hoursPerDay)) * (todayLog.otRate / 100)))}
+                Đã lưu · +{formatVND((todayLog?.otHours || 3) * Math.round(hourlyRate * ((todayLog?.otRate || 150) / 100)))}
               </AppText>
             </View>
-            <StatusBadge label="Đã ghi" tone="success" />
+            <StatusBadge label="Đã lưu" tone="success" />
           </TouchableOpacity>
         ) : (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
@@ -320,19 +430,49 @@ export const HomeScreen10: React.FC = () => {
         </View>
         <View style={{ flex: 1 }}>
           <AppText variant="headline" color={Colors.primary} style={{ fontSize: 15 }}>
-            Mở bản đồ 80 màn hình FairTime
+            Bản đồ 100 màn hình FairWork
           </AppText>
           <AppText variant="footnote" color={Colors.ink2}>
-            Xem & chuyển nhanh đến mọi màn hình đã code
+            Xem & chuyển nhanh đến mọi màn hình (01–100)
           </AppText>
         </View>
         <ChevronRight size={18} color={Colors.primary} />
       </Card>
+
+      {/* 11 · Kết thúc tăng ca modal */}
+      <EndOvertimeModal
+        visible={endOtModalVisible}
+        onClose={() => setEndOtModalVisible(false)}
+        onSaveNow={() => {
+          setEndOtModalVisible(false);
+          saveWorkLog({
+            dateKey: '2026-11-21',
+            dayLabel: 'Thứ Bảy, 21/11',
+            shiftType: 'Ca ngày',
+            startTime: '07:30',
+            endTime: '19:30',
+            breakMinutes: 60,
+            regularHours: 8,
+            otHours: 3,
+            otRate: 150,
+            status: 'worked',
+            note: 'Tăng ca theo lệnh tổ trưởng, đơn hàng gấp',
+            photoCount: 1,
+            loggedAt: '19:32',
+          });
+          showToast('Đã lưu 3 giờ tăng ca (+121.154đ)');
+          navigation.navigate('HomeSaved12');
+        }}
+        onEditHours={() => {
+          setEndOtModalVisible(false);
+          navigation.navigate('LogHours11', { dateKey: '2026-11-21' });
+        }}
+      />
     </ScreenContainer>
   );
 };
 
-// 11 · Ghi giờ (bảng trượt)
+// 11b · Ghi giờ tay (bảng trượt)
 export const LogHours11: React.FC<NativeStackScreenProps<RootStackParamList, 'LogHours11'>> = ({
   navigation,
   route,
@@ -556,13 +696,12 @@ export const HomeSaved12: React.FC<NativeStackScreenProps<RootStackParamList, 'H
   );
 };
 
-// 13 · Lịch ngày công (Month Calendar Nov 2026)
+// 13 · Lịch ngày công (Month Calendar Nov 2026 + 3 larger stat cards)
 export const CalendarScreen13: React.FC = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { workLogs, novemberStats, showToast } = useAppState();
   const [selectedDay, setSelectedDay] = useState('2026-11-21');
 
-  // Nov 2026 starts on Sunday (day 1 = CN), so week starting T2 has [26,27,28,29,30,31, 1]
   const calendarCells = [
     { day: 26, inMonth: false }, { day: 27, inMonth: false }, { day: 28, inMonth: false },
     { day: 29, inMonth: false }, { day: 30, inMonth: false }, { day: 31, inMonth: false },
@@ -576,7 +715,6 @@ export const CalendarScreen13: React.FC = () => {
 
   return (
     <ScreenContainer>
-      {/* Header */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 4 }}>
         <AppText variant="title1">Ngày công</AppText>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
@@ -597,7 +735,6 @@ export const CalendarScreen13: React.FC = () => {
         </View>
       </View>
 
-      {/* Month Switcher */}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <TouchableOpacity
           onPress={() => navigation.navigate('CalendarOct36')}
@@ -614,25 +751,22 @@ export const CalendarScreen13: React.FC = () => {
         </View>
       </View>
 
-      {/* Summary 3 columns */}
-      <Card style={{ flexDirection: 'row', paddingVertical: 14 }}>
-        <View style={{ flex: 1, alignItems: 'center' }}>
-          <AppText variant="title2">{novemberStats.workDaysCount}</AppText>
-          <AppText variant="footnote" color={Colors.ink3}>ngày công</AppText>
-        </View>
-        <View style={styles.vertDiv} />
-        <View style={{ flex: 1, alignItems: 'center' }}>
-          <AppText variant="title2">{novemberStats.totalOtHours} giờ</AppText>
-          <AppText variant="footnote" color={Colors.ink3}>tăng ca</AppText>
-        </View>
-        <View style={styles.vertDiv} />
-        <View style={{ flex: 1, alignItems: 'center' }}>
-          <AppText variant="title2">{novemberStats.leaveDaysCount}</AppText>
-          <AppText variant="footnote" color={Colors.ink3}>ngày phép</AppText>
-        </View>
-      </Card>
+      {/* 3 larger stat cards (per note.txt) */}
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Card style={styles.statBigCard}>
+          <AppText variant="title1" style={{ fontSize: 26 }}>{novemberStats.workDaysCount}</AppText>
+          <AppText variant="subhead" color={Colors.ink2} style={{ marginTop: 4 }}>ngày công</AppText>
+        </Card>
+        <Card style={styles.statBigCard}>
+          <AppText variant="title1" color={Colors.primary} style={{ fontSize: 26 }}>{novemberStats.totalOtHours}h</AppText>
+          <AppText variant="subhead" color={Colors.ink2} style={{ marginTop: 4 }}>tăng ca</AppText>
+        </Card>
+        <Card style={styles.statBigCard}>
+          <AppText variant="title1" color={Colors.warn} style={{ fontSize: 26 }}>{novemberStats.leaveDaysCount}</AppText>
+          <AppText variant="subhead" color={Colors.ink2} style={{ marginTop: 4 }}>ngày phép</AppText>
+        </Card>
+      </View>
 
-      {/* Calendar Grid */}
       <Card style={{ paddingHorizontal: 10, paddingVertical: 14 }}>
         <View style={{ flexDirection: 'row', marginBottom: 8 }}>
           {['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d) => (
@@ -708,7 +842,6 @@ export const CalendarScreen13: React.FC = () => {
         </View>
       </Card>
 
-      {/* Legend */}
       <View style={{ flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center' }}>
         <View style={styles.legendItem}>
           <View style={{ width: 7, height: 7, borderRadius: 3.5, backgroundColor: Colors.success }} />
@@ -728,7 +861,6 @@ export const CalendarScreen13: React.FC = () => {
         </View>
       </View>
 
-      {/* Selected Day Bottom Summary */}
       <Card
         onPress={() => navigation.navigate('DayDetail14', { dateKey: selectedDay })}
         style={{ gap: 10 }}
@@ -812,7 +944,6 @@ export const DayDetail14: React.FC<NativeStackScreenProps<RootStackParamList, 'D
         </View>
       }
     >
-      {/* Timeline Card */}
       <Card style={{ gap: 16 }}>
         {[
           { time: log?.startTime || '07:30', title: 'Vào ca', sub: `${log?.shiftType || 'Ca ngày'} · ${profile.team}`, dot: Colors.primary },
@@ -836,7 +967,6 @@ export const DayDetail14: React.FC<NativeStackScreenProps<RootStackParamList, 'D
         ))}
       </Card>
 
-      {/* Pay breakdown */}
       <Card style={{ gap: 10 }}>
         <View style={styles.kvRow}>
           <AppText variant="body" color={Colors.ink2}>Lương giờ chính</AppText>
@@ -853,7 +983,6 @@ export const DayDetail14: React.FC<NativeStackScreenProps<RootStackParamList, 'D
         </View>
       </Card>
 
-      {/* Evidence photos */}
       <Card style={{ gap: 12 }}>
         <View style={styles.kvRow}>
           <AppText variant="headline">Ảnh bảng chấm công</AppText>
@@ -978,7 +1107,7 @@ export const Notifications15: React.FC<NativeStackScreenProps<RootStackParamList
   );
 };
 
-// 16 · Tài khoản & cài đặt
+// 16 · Tài khoản & cài đặt (kết nối đầy đủ Section 13–16: 81–100)
 export const AccountSettings16: React.FC<NativeStackScreenProps<RootStackParamList, 'AccountSettings16'>> = ({
   navigation,
 }) => {
@@ -1004,7 +1133,7 @@ export const AccountSettings16: React.FC<NativeStackScreenProps<RootStackParamLi
         />
       }
     >
-      <Card onPress={() => navigation.navigate('SupportCenter77')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <Card onPress={() => navigation.navigate('Profile81')} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: Colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
           <AppText variant="headline" color={Colors.primary}>{profile.initials}</AppText>
         </View>
@@ -1017,13 +1146,13 @@ export const AccountSettings16: React.FC<NativeStackScreenProps<RootStackParamLi
         <ChevronRight size={18} color={Colors.ink3} />
       </Card>
 
-      <AppText variant="overline" color={Colors.ink3}>THÔNG TIN LƯƠNG</AppText>
+      <AppText variant="overline" color={Colors.ink3}>CÁ NHÂN HÓA & LƯƠNG</AppText>
       <Card style={{ paddingVertical: 6 }}>
         <ListRow
           icon={<Receipt size={18} color={Colors.ink2} />}
-          title="Lương cơ bản"
+          title="Thông tin công việc & kỳ lương"
           rightText={formatVND(profile.baseSalary)}
-          onPress={() => navigation.navigate('SetupSalary06')}
+          onPress={() => navigation.navigate('JobInfo83')}
         />
         <View style={styles.divider} />
         <ListRow
@@ -1041,30 +1170,20 @@ export const AccountSettings16: React.FC<NativeStackScreenProps<RootStackParamLi
         />
       </Card>
 
-      <AppText variant="overline" color={Colors.ink3}>NHẮC NHỞ & TIẾP CẬN</AppText>
+      <AppText variant="overline" color={Colors.ink3}>NHẮC NHỞ & TRA CỨU</AppText>
       <Card style={{ paddingVertical: 6 }}>
         <ListRow
           icon={<Bell size={18} color={Colors.ink2} />}
-          title={`Nhắc ghi giờ lúc ${profile.remindLogTime}`}
-          showChevron={false}
-          rightElement={
-            <BrandSwitch
-              value={profile.remindLogEnabled}
-              onValueChange={(v) => updateProfile({ remindLogEnabled: v })}
-            />
-          }
+          title="Cài đặt nhắc nhở thông minh"
+          subtitle="Vào ca · Tan ca · Nhận lương · BHXH"
+          onPress={() => navigation.navigate('ReminderSettings86')}
         />
         <View style={styles.divider} />
         <ListRow
-          icon={<Camera size={18} color={Colors.ink2} />}
-          title="Nhắc chụp phiếu lương"
-          showChevron={false}
-          rightElement={
-            <BrandSwitch
-              value={profile.remindPayslipEnabled}
-              onValueChange={(v) => updateProfile({ remindPayslipEnabled: v })}
-            />
-          }
+          icon={<Search size={18} color={Colors.ink2} />}
+          title="Tra cứu cá nhân"
+          subtitle="Tìm nhanh công, lương & hồ sơ"
+          onPress={() => navigation.navigate('PersonalSearch91')}
         />
         <View style={styles.divider} />
         <ListRow
@@ -1081,14 +1200,12 @@ export const AccountSettings16: React.FC<NativeStackScreenProps<RootStackParamLi
         />
       </Card>
 
-      <AppText variant="overline" color={Colors.ink3}>DỮ LIỆU</AppText>
+      <AppText variant="overline" color={Colors.ink3}>SAO LƯU & DỮ LIỆU</AppText>
       <Card style={{ paddingVertical: 6 }}>
         <ListRow
-          icon={<ShieldAlert size={18} color={Colors.ink2} />}
-          title="Kết nối VssID"
-          rightText="Đã kết nối"
-          rightColor={Colors.success}
-          onPress={() => navigation.navigate('InputBhxh66')}
+          icon={<Database size={18} color={Colors.ink2} />}
+          title="Sao lưu & khôi phục ngoại tuyến"
+          onPress={() => navigation.navigate('BackupData96')}
         />
         <View style={styles.divider} />
         <ListRow
@@ -1122,7 +1239,7 @@ export const AccountSettings16: React.FC<NativeStackScreenProps<RootStackParamLi
       </Card>
 
       <AppText variant="footnote" color={Colors.ink3} align="center">
-        FairTime 1.0.0 · 80 màn hình hoàn chỉnh
+        FairWork 1.1.0 · 100 màn hình hoàn chỉnh
       </AppText>
 
       <ConfirmModal
@@ -1150,22 +1267,20 @@ export const CalendarOct36: React.FC<NativeStackScreenProps<RootStackParamList, 
     <ScreenContainer
       header={<ScreenHeader title="Lịch tháng 10, 2026" onBack={() => navigation.goBack()} />}
     >
-      <Card style={{ flexDirection: 'row', paddingVertical: 14 }}>
-        <View style={{ flex: 1, alignItems: 'center' }}>
-          <AppText variant="title2">26</AppText>
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <Card style={styles.statBigCard}>
+          <AppText variant="title1" style={{ fontSize: 24 }}>26</AppText>
           <AppText variant="footnote" color={Colors.ink3}>ngày công</AppText>
-        </View>
-        <View style={styles.vertDiv} />
-        <View style={{ flex: 1, alignItems: 'center' }}>
-          <AppText variant="title2" color={Colors.warn}>38 giờ</AppText>
+        </Card>
+        <Card style={styles.statBigCard}>
+          <AppText variant="title1" color={Colors.warn} style={{ fontSize: 24 }}>38h</AppText>
           <AppText variant="footnote" color={Colors.ink3}>tự ghi tăng ca</AppText>
-        </View>
-        <View style={styles.vertDiv} />
-        <View style={{ flex: 1, alignItems: 'center' }}>
-          <AppText variant="title2">34 giờ</AppText>
+        </Card>
+        <Card style={styles.statBigCard}>
+          <AppText variant="title1" style={{ fontSize: 24 }}>34h</AppText>
           <AppText variant="footnote" color={Colors.ink3}>phiếu ghi</AppText>
-        </View>
-      </Card>
+        </Card>
+      </View>
 
       <Card style={{ paddingHorizontal: 10, paddingVertical: 14 }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
@@ -1229,7 +1344,7 @@ export const NotificationsRead37: React.FC<NativeStackScreenProps<RootStackParam
         </View>
         <AppText variant="title2">Bạn đã đọc hết thông báo</AppText>
         <AppText variant="subhead" color={Colors.ink2} align="center">
-          Không còn nhắc nhở chưa xem. FairTime sẽ báo ngay khi đến giờ tan ca hoặc có cập nhật từ VssID.
+          Không còn nhắc nhở chưa xem. FairWork sẽ báo ngay khi đến giờ tan ca hoặc có cập nhật từ VssID.
         </AppText>
       </Card>
     </ScreenContainer>
@@ -1283,6 +1398,23 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: Colors.danger,
   },
+  stateBar: {
+    flexDirection: 'row',
+    backgroundColor: Colors.surface2,
+    borderRadius: 12,
+    padding: 3,
+    gap: 2,
+  },
+  statePill: {
+    flex: 1,
+    paddingVertical: 7,
+    paddingHorizontal: 4,
+    borderRadius: 9,
+    alignItems: 'center',
+  },
+  statePillActive: {
+    backgroundColor: Colors.surface,
+  },
   salaryHeroCard: {
     borderRadius: Radius.xl,
     padding: 20,
@@ -1327,9 +1459,12 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: Colors.line,
   },
-  vertDiv: {
-    width: 1,
-    backgroundColor: Colors.line,
+  statBigCard: {
+    flex: 1,
+    paddingVertical: 18,
+    paddingHorizontal: 12,
+    minHeight: 98,
+    justifyContent: 'space-between',
   },
   segmentWrap: {
     flexDirection: 'row',

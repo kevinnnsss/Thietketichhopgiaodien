@@ -1,11 +1,12 @@
 import React, { useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator, NativeStackScreenProps } from '@react-navigation/native-stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Home, Calendar, Receipt, ShieldCheck } from 'lucide-react-native';
+import { createBottomTabNavigator, BottomTabBarProps } from '@react-navigation/bottom-tabs';
 
 import { RootStackParamList } from '../types/navigation';
-import { Colors, Typography } from '../theme/tokens';
+import { Colors } from '../theme/tokens';
+import { FairWorkTabBar } from '../components/Primitives';
+import { useAppState } from '../context/AppStateContext';
 
 import {
   Splash01,
@@ -106,6 +107,30 @@ import {
   ExportComplete80,
   ScreenDirectory,
 } from '../screens/DossierSupportScreens';
+import {
+  Profile81,
+  EditProfile82,
+  JobInfo83,
+  PayCycle84,
+  SalaryConfigSaved85,
+  ReminderSettings86,
+  ClockInReminder87,
+  ClockOutReminder88,
+  PaydayReminder89,
+  BhxhCheckReminder90,
+} from '../screens/PersonalizationReminderScreens';
+import {
+  PersonalSearch91,
+  SearchFilter92,
+  SearchResults93,
+  WorkRecordDetail94,
+  SalaryRecordDetail95,
+  BackupData96,
+  SelectBackupData97,
+  PreviewBackup98,
+  RestoreData99,
+  RestoreComplete100,
+} from '../screens/SearchBackupScreens';
 
 type TabParamList = {
   HomeTab: undefined;
@@ -117,6 +142,37 @@ type TabParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
+const CustomTabBar: React.FC<
+  BottomTabBarProps & { rootNavigation: NativeStackScreenProps<RootStackParamList, 'MainTabs'>['navigation'] }
+> = ({ state, navigation, rootNavigation }) => {
+  const { shiftActionState, setShiftActionState, setEndOtModalVisible, showToast } = useAppState();
+  const activeRoute = state.routes[state.index]?.name as keyof TabParamList;
+
+  const handleCenterPress = () => {
+    if (shiftActionState === 'not_started') {
+      setShiftActionState('working');
+      showToast('Đã chấm vào ca lúc 07:30');
+    } else if (shiftActionState === 'working') {
+      setShiftActionState('overtime');
+      showToast('Đã hết ca chính · Bắt đầu tính tăng ca');
+    } else if (shiftActionState === 'overtime') {
+      navigation.navigate('HomeTab');
+      setEndOtModalVisible(true);
+    } else {
+      rootNavigation.navigate('LogHours11', { dateKey: '2026-11-21' });
+    }
+  };
+
+  return (
+    <FairWorkTabBar
+      active={activeRoute || 'HomeTab'}
+      onSelect={(tab) => navigation.navigate(tab)}
+      shiftState={shiftActionState}
+      onCenterPress={handleCenterPress}
+    />
+  );
+};
+
 const MainTabs: React.FC<NativeStackScreenProps<RootStackParamList, 'MainTabs'>> = ({
   route,
   navigation,
@@ -125,7 +181,6 @@ const MainTabs: React.FC<NativeStackScreenProps<RootStackParamList, 'MainTabs'>>
 
   useEffect(() => {
     if (route.params?.initialTab) {
-      // Allow deep-switching tabs when navigated with params
       (navigation as unknown as { navigate: (name: string) => void }).navigate(route.params.initialTab);
     }
   }, [route.params?.initialTab, navigation]);
@@ -133,64 +188,13 @@ const MainTabs: React.FC<NativeStackScreenProps<RootStackParamList, 'MainTabs'>>
   return (
     <Tab.Navigator
       initialRouteName={initialTab}
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: Colors.primary,
-        tabBarInactiveTintColor: Colors.ink3,
-        tabBarStyle: {
-          backgroundColor: Colors.surface,
-          borderTopColor: Colors.line,
-          borderTopWidth: 1,
-          height: 66,
-          paddingTop: 6,
-          paddingBottom: 10,
-        },
-        tabBarLabelStyle: {
-          fontFamily: Typography.caption.fontFamily,
-          fontSize: 11,
-        },
-      }}
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => <CustomTabBar {...props} rootNavigation={navigation} />}
     >
-      <Tab.Screen
-        name="HomeTab"
-        component={HomeScreen10}
-        options={{
-          title: 'Hôm nay',
-          tabBarIcon: ({ color, focused }) => (
-            <Home size={22} color={color} strokeWidth={focused ? 2.2 : 1.75} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="CalendarTab"
-        component={CalendarScreen13}
-        options={{
-          title: 'Ngày công',
-          tabBarIcon: ({ color, focused }) => (
-            <Calendar size={22} color={color} strokeWidth={focused ? 2.2 : 1.75} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="PayslipsTab"
-        component={PayslipList17}
-        options={{
-          title: 'Phiếu lương',
-          tabBarIcon: ({ color, focused }) => (
-            <Receipt size={22} color={color} strokeWidth={focused ? 2.2 : 1.75} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="BhxhTab"
-        component={BhxhScreen28}
-        options={{
-          title: 'BHXH',
-          tabBarIcon: ({ color, focused }) => (
-            <ShieldCheck size={22} color={color} strokeWidth={focused ? 2.2 : 1.75} />
-          ),
-        }}
-      />
+      <Tab.Screen name="HomeTab" component={HomeScreen10} />
+      <Tab.Screen name="CalendarTab" component={CalendarScreen13} />
+      <Tab.Screen name="PayslipsTab" component={PayslipList17} />
+      <Tab.Screen name="BhxhTab" component={BhxhScreen28} />
     </Tab.Navigator>
   );
 };
@@ -219,11 +223,7 @@ export const AppNavigator: React.FC = () => {
 
         {/* Section 02: 09-16 */}
         <Stack.Screen name="LockReminder09" component={LockReminder09} />
-        <Stack.Screen
-          name="LogHours11"
-          component={LogHours11}
-          options={{ presentation: 'modal' }}
-        />
+        <Stack.Screen name="LogHours11" component={LogHours11} options={{ presentation: 'modal' }} />
         <Stack.Screen name="HomeSaved12" component={HomeSaved12} />
         <Stack.Screen name="DayDetail14" component={DayDetail14} />
         <Stack.Screen name="Notifications15" component={Notifications15} />
@@ -297,7 +297,7 @@ export const AppNavigator: React.FC = () => {
         <Stack.Screen name="EvidenceDetail71" component={EvidenceDetail71} />
         <Stack.Screen name="BhxhReminder72" component={BhxhReminder72} />
 
-        {/* Section 12: 73-80 + Directory */}
+        {/* Section 12: 73-80 */}
         <Stack.Screen name="RequestDossier73" component={RequestDossier73} />
         <Stack.Screen name="DossierDetail74" component={DossierDetail74} />
         <Stack.Screen name="FollowUpReminder75" component={FollowUpReminder75} />
@@ -306,6 +306,36 @@ export const AppNavigator: React.FC = () => {
         <Stack.Screen name="ReconcileGuide78" component={ReconcileGuide78} />
         <Stack.Screen name="DataManagement79" component={DataManagement79} />
         <Stack.Screen name="ExportComplete80" component={ExportComplete80} />
+
+        {/* Section 13: 81-85 */}
+        <Stack.Screen name="Profile81" component={Profile81} />
+        <Stack.Screen name="EditProfile82" component={EditProfile82} />
+        <Stack.Screen name="JobInfo83" component={JobInfo83} />
+        <Stack.Screen name="PayCycle84" component={PayCycle84} />
+        <Stack.Screen name="SalaryConfigSaved85" component={SalaryConfigSaved85} />
+
+        {/* Section 14: 86-90 */}
+        <Stack.Screen name="ReminderSettings86" component={ReminderSettings86} />
+        <Stack.Screen name="ClockInReminder87" component={ClockInReminder87} />
+        <Stack.Screen name="ClockOutReminder88" component={ClockOutReminder88} />
+        <Stack.Screen name="PaydayReminder89" component={PaydayReminder89} />
+        <Stack.Screen name="BhxhCheckReminder90" component={BhxhCheckReminder90} />
+
+        {/* Section 15: 91-95 */}
+        <Stack.Screen name="PersonalSearch91" component={PersonalSearch91} />
+        <Stack.Screen name="SearchFilter92" component={SearchFilter92} />
+        <Stack.Screen name="SearchResults93" component={SearchResults93} />
+        <Stack.Screen name="WorkRecordDetail94" component={WorkRecordDetail94} />
+        <Stack.Screen name="SalaryRecordDetail95" component={SalaryRecordDetail95} />
+
+        {/* Section 16: 96-100 */}
+        <Stack.Screen name="BackupData96" component={BackupData96} />
+        <Stack.Screen name="SelectBackupData97" component={SelectBackupData97} />
+        <Stack.Screen name="PreviewBackup98" component={PreviewBackup98} />
+        <Stack.Screen name="RestoreData99" component={RestoreData99} />
+        <Stack.Screen name="RestoreComplete100" component={RestoreComplete100} />
+
+        {/* Directory */}
         <Stack.Screen name="ScreenDirectory" component={ScreenDirectory} />
       </Stack.Navigator>
     </NavigationContainer>

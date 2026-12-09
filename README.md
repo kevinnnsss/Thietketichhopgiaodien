@@ -1,6 +1,6 @@
-# FairTime — React Native (Expo) UI Implementation
+# FairWork — React Native (Expo) UI Implementation
 
-Ứng dụng di động **FairTime** (*Đúng giờ công · Đủ tiền lương*) được triển khai bằng **React Native + Expo (TypeScript)** bám sát thiết kế từ file Figma `FairTimeApp01.fig` (**80/80 màn hình hoàn chỉnh** + bộ Design System `Hệ thống thiết kế`).
+Ứng dụng di động **FairWork** (*Đúng giờ công · Đủ tiền lương*) được triển khai bằng **React Native + Expo (TypeScript)** bám sát bản thiết kế mới nhất **`FairWorkApp.fig`** (**100/100 màn hình hoàn chỉnh** + Design System `Hệ thống thiết kế`).
 
 ---
 
@@ -17,41 +17,47 @@ npx expo start
 
 ---
 
-## 2. Cấu trúc thư mục (`Code Structure`)
+## 2. Những điểm cập nhật mới theo `FairWorkApp.fig`
 
-```text
-FairTimeApp/
-├── App.tsx                             # Entry point, font Be Vietnam Pro & responsive mobile frame
-├── assets/svg/                         # Official FairTime SVG logo assets exported from Figma
-└── src/
-    ├── theme/tokens.ts                 # 21 biến màu, typography scale, spacing (8pt grid), radii
-    ├── types/navigation.ts             # Typed React Navigation routes + catalog 80 màn hình
-    ├── data/mockData.ts                # Dữ liệu mẫu thực tế (lịch tháng 10–11, 10 phiếu lương, VssID 44 tháng)
-    ├── context/AppStateContext.tsx     # State toàn cục + AsyncStorage persistence (chấm công, sửa OCR, BHXH, đơn đề nghị)
-    ├── components/
-    │   ├── FairTimeLogo.tsx            # Vector SVG logo chuẩn Figma (react-native-svg)
-    │   └── Primitives.tsx              # UI Kit: AppButton, StatusBadge, Card, ScreenHeader, PickerSheetModal, ConfirmModal...
-    ├── navigation/
-    │   └── AppNavigator.tsx            # Bottom Tabs (4 tab) + Native Stack (80 màn hình + Directory)
-    └── screens/
-        ├── OnboardingScreens.tsx       # Màn 01–08 & 40 (Splash, Welcome, Phone/OTP, Privacy, Salary/Shift/OT Setup)
-        ├── DailyLogScreens.tsx         # Màn 09–16 & 36–37 (Lock Reminder, Home, Log Hours, Calendar, Day Detail, Notifications, Settings)
-        ├── PayslipScreens.tsx          # Màn 17–27 & 38–39 (Payslips, Camera Scan, OCR Verify/Edit, Compare 269.231đ, Art. 98)
-        ├── BhxhActionScreens.tsx       # Màn 28–35 (BHXH 40/44 tháng, Month Detail, 3 Steps, Write Request, PDF Preview, Tracker)
-        ├── ShiftUtilitiesScreens.tsx   # Màn 41–48 (Utilities Hub, Weekly Shift, Swap Shift, OT Overview/Plan, Reminders)
-        ├── LeaveSummaryScreens.tsx     # Màn 49–56 (Leave Fund, Create/Review/Save Leave, History, Holidays, Monthly Summary)
-        ├── IncomeReportScreens.tsx     # Màn 57–64 (Income Report/Detail, Allowances, Deductions, Payday Estimate, Export)
-        ├── BhxhEvidenceScreens.tsx     # Màn 65–72 (BHXH Profile, Input VssID, Check/Save, History, Evidence Locker)
-        └── DossierSupportScreens.tsx   # Màn 73–80 + ScreenDirectory (Dossier, Follow-up, Backpay, Support, Guide, Data Mgmt)
-```
+1. **Đổi thương hiệu & nhân vật mẫu:** Cập nhật toàn bộ từ `FairTime` → **`FairWork`** và nhân vật mẫu **`Kevin De Bruyne`** (`TP-03127`, `Tổ may 3 · Cty TNHH May Thành Phát`).
+2. **Thanh Bottom Tab Bar 5 vị trí với nút tròn trung tâm 4 trạng thái:**
+   * `10a · Vào ca` (nút tròn xanh ngọc `#0D5C48`)
+   * `10 · Ra ca` (nút tròn viền xanh ngọc)
+   * `10b · Tăng ca` (nút tròn vàng cam `#C26A0A` đếm giờ tăng ca)
+   * `12 · Đã lưu` (nút tròn xanh nhạt `#E0F0E7` xác nhận đã lưu giờ + cộng lương tạm tính `4.267.308đ`)
+3. **Sửa lỗi kích thước Bottom Sheet (`O05`) & tối ưu 3 thẻ thống kê:**
+   * Giới hạn chiều rộng modal chọn ngày công chuẩn (`maxWidth: 420`) để không bị phóng to toàn màn hình trên Web.
+   * Tăng kích thước & độ rõ của 3 thẻ thống kê trên màn hình `Ngày công` và `Phiếu lương`.
+4. **Mở rộng đủ 100 màn hình (`01–100`):** Bổ sung đầy đủ các cụm mới `81–100` (Hồ sơ & kỳ lương, Cài đặt nhắc nhở thông minh, Tra cứu cá nhân, Sao lưu & khôi phục ngoại tuyến).
 
 ---
 
-## 3. Tính năng tương tác nổi bật
+## 3. Cấu trúc thư mục (`Code Structure`)
 
-* **Tính lương & hệ số tự động (Điều 98 BLLĐ 2019):** Thay đổi lương cơ bản, ngày công chuẩn hoặc giờ tăng ca sẽ cập nhật ngay lương giờ (`26.923đ/h`), tổng lương tạm tính trên Trang chủ và báo cáo thu nhập.
-* **Chấm công nhanh (`11 · Ghi giờ hôm nay`):** Chuyển đổi Ca ngày / Ca đêm, tăng giảm giờ tăng ca (`- / +`), đính kèm ảnh chấm công và lưu xuống `AsyncStorage`.
-* **Quét & sửa số phiếu lương (`18–26`):** Khung camera căn phiếu lương, nhận diện 10 dòng OCR với cảnh báo dòng mờ (viền cam), sửa số trực tiếp và đối chiếu ra khoản chênh lệch `269.231đ`.
-* **Đối soát BHXH & Soạn đề nghị (`28–35`):** Lưới 12 tháng VssID (2023–2026), cảnh báo 3 tháng chưa nộp (`1.764.000đ`), chọn giọng văn soạn đề nghị Nhân sự và xem trước bảng đối chiếu PDF 2 trang.
-* **Khả năng tiếp cận (Accessibility):** Tích hợp **Chế độ chữ lớn (+18%)** trong phần Tài khoản & Cài đặt.
-* **Bản đồ 80 màn hình (`ScreenDirectory`):** Có thể mở từ Trang chủ hoặc Trung tâm Tiện ích để duyệt và nhảy trực tiếp tới bất kỳ màn hình nào từ `01` đến `80`.
+```text
+FairTimeApp/
+├── App.tsx
+├── assets/svg/
+└── src/
+    ├── theme/tokens.ts                        # 21 biến màu, Be Vietnam Pro, 8pt grid, radii
+    ├── types/navigation.ts                    # Typed routes + catalog 100 màn hình (01–100)
+    ├── data/mockData.ts                       # Dữ liệu mẫu (Kevin De Bruyne, 10 phiếu lương, VssID 44 tháng)
+    ├── context/AppStateContext.tsx            # State toàn cục + AsyncStorage + 4 trạng thái chấm công
+    ├── components/
+    │   ├── FairTimeLogo.tsx                   # Vector SVG logo chuẩn Figma
+    │   └── Primitives.tsx                     # UI Kit + FairWorkTabBar 5 vị trí + EndOvertimeModal
+    ├── navigation/
+    │   └── AppNavigator.tsx                   # 4 Bottom Tabs + Native Stack (100 màn hình + Directory)
+    └── screens/
+        ├── OnboardingScreens.tsx              # 01–08 & 40
+        ├── DailyLogScreens.tsx                # 09–16 & 36–37 (gồm 10a, 10, 10b, 11b, 12)
+        ├── PayslipScreens.tsx                 # 17–27 & 38–39
+        ├── BhxhActionScreens.tsx              # 28–35
+        ├── ShiftUtilitiesScreens.tsx          # 41–48
+        ├── LeaveSummaryScreens.tsx            # 49–56
+        ├── IncomeReportScreens.tsx            # 57–64
+        ├── BhxhEvidenceScreens.tsx            # 65–72
+        ├── DossierSupportScreens.tsx          # 73–80 + ScreenDirectory (100 màn hình)
+        ├── PersonalizationReminderScreens.tsx # 81–90 (Hồ sơ, Kỳ lương, Nhắc nhở)
+        └── SearchBackupScreens.tsx            # 91–100 (Tra cứu cá nhân, Sao lưu & Khôi phục)
+```

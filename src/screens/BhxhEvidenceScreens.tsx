@@ -23,7 +23,7 @@ export const BhxhProfile65: React.FC<NativeStackScreenProps<RootStackParamList, 
 }) => {
   return (
     <ScreenContainer
-      header={<ScreenHeader title="FairTime" onBack={() => navigation.goBack()} badgeText="65/80" />}
+      header={<ScreenHeader title="FairWork" onBack={() => navigation.goBack()} badgeText="65/100" />}
       footer={
         <View>
           <View style={{ paddingHorizontal: 20, paddingBottom: 12 }}>

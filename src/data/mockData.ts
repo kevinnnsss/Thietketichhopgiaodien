@@ -1,3 +1,5 @@
+export type ShiftActionState = 'not_started' | 'working' | 'overtime' | 'saved';
+
 export interface WorkLogEntry {
   dateKey: string; // YYYY-MM-DD
   dayLabel: string;
@@ -82,9 +84,9 @@ export const formatVND = (amount: number, withSign = false): string => {
 };
 
 export const INITIAL_PROFILE = {
-  fullName: 'Nguyễn Thị Hoa',
-  shortName: 'chị Hoa',
-  initials: 'TH',
+  fullName: 'Kevin De Bruyne',
+  shortName: 'anh Kevin',
+  initials: 'KD',
   employeeCode: 'TP-03127',
   team: 'Tổ may 3',
   company: 'Cty TNHH May Thành Phát',
@@ -92,6 +94,8 @@ export const INITIAL_PROFILE = {
   baseSalary: 5600000,
   standardDays: 26,
   hoursPerDay: 8,
+  paydayDay: 5,
+  cutoffDay: 30,
   shiftType: 'Ca ngày' as 'Ca ngày' | 'Ca đêm' | 'Xoay ca',
   shiftStart: '07:30',
   shiftEnd: '16:30',
@@ -102,11 +106,16 @@ export const INITIAL_PROFILE = {
   otSundayRate: 200,
   otHolidayRate: 300,
   nightBonusRate: 30,
+  remindClockInEnabled: true,
+  remindClockInTime: '07:15',
   remindLogEnabled: true,
-  remindLogTime: '17:00',
+  remindLogTime: '17:02',
   remindPayslipEnabled: true,
+  remindPayslipDay: 5,
+  remindBhxhEnabled: true,
+  remindBhxhDay: 20,
   vssidConnected: true,
-  encryptedBackup: false,
+  encryptedBackup: true,
   largeTextMode: false,
 };
 

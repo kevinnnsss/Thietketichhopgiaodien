@@ -87,23 +87,23 @@ export const PayslipList17: React.FC = () => {
         />
       </Card>
 
-      {/* 3 stats cards */}
+      {/* 3 larger stat cards */}
       <View style={{ flexDirection: 'row', gap: 10 }}>
-        <Card style={{ flex: 1, padding: 14 }}>
-          <AppText variant="title2">10</AppText>
-          <AppText variant="footnote" color={Colors.ink3} style={{ marginTop: 2 }}>
+        <Card style={styles.statBigCard}>
+          <AppText variant="title1" style={{ fontSize: 26 }}>10</AppText>
+          <AppText variant="subhead" color={Colors.ink2} style={{ marginTop: 4 }}>
             phiếu đã đối chiếu
           </AppText>
         </Card>
-        <Card style={{ flex: 1, padding: 14 }}>
-          <AppText variant="title2" color={Colors.success}>9</AppText>
-          <AppText variant="footnote" color={Colors.ink3} style={{ marginTop: 2 }}>
+        <Card style={styles.statBigCard}>
+          <AppText variant="title1" color={Colors.success} style={{ fontSize: 26 }}>9</AppText>
+          <AppText variant="subhead" color={Colors.ink2} style={{ marginTop: 4 }}>
             phiếu khớp
           </AppText>
         </Card>
-        <Card style={{ flex: 1, padding: 14 }}>
-          <AppText variant="title2" color={Colors.warn}>1</AppText>
-          <AppText variant="footnote" color={Colors.ink3} style={{ marginTop: 2 }}>
+        <Card style={styles.statBigCard}>
+          <AppText variant="title1" color={Colors.warn} style={{ fontSize: 26 }}>1</AppText>
+          <AppText variant="subhead" color={Colors.ink2} style={{ marginTop: 4 }}>
             có chênh lệch
           </AppText>
         </Card>
@@ -185,7 +185,7 @@ export const ScanFrame18: React.FC<NativeStackScreenProps<RootStackParamList, 'S
             PHIẾU LƯƠNG THÁNG 10/2026
           </AppText>
           <AppText variant="caption" color={Colors.ink2} style={{ fontSize: 9, marginBottom: 8 }}>
-            Họ tên: Nguyễn Thị Hoa · Mã NV: TP-03127 · Tổ may 3
+            Họ tên: Kevin De Bruyne · Mã NV: TP-03127 · Tổ may 3
           </AppText>
           {[
             ['Ngày công thực tế', '26'],
@@ -319,7 +319,7 @@ export const PayslipChecking20: React.FC<NativeStackScreenProps<RootStackParamLi
         <ActivityIndicator size="large" color={Colors.primary} />
         <AppText variant="title3">Đang trích xuất số liệu ngoại tuyến…</AppText>
         <AppText variant="subhead" color={Colors.ink2} align="center">
-          FairTime đang đọc từng dòng thu nhập, giờ tăng ca và đối chiếu với 26 ngày công bạn đã ghi.
+          FairWork đang đọc từng dòng thu nhập, giờ tăng ca và đối chiếu với 26 ngày công bạn đã ghi.
         </AppText>
         <AppButton label="Xem kết quả ngay" variant="soft" compact onPress={() => navigation.replace('VerifyOcr22')} />
       </Card>
@@ -940,6 +940,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     paddingVertical: 12,
+  },
+  statBigCard: {
+    flex: 1,
+    paddingVertical: 18,
+    paddingHorizontal: 14,
+    minHeight: 102,
+    justifyContent: 'space-between',
   },
   monthBadge: {
     width: 52,

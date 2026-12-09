@@ -27,7 +27,7 @@ export const LeaveFund49: React.FC<NativeStackScreenProps<RootStackParamList, 'L
 
   return (
     <ScreenContainer
-      header={<ScreenHeader title="FairTime" onBack={() => navigation.goBack()} badgeText="49/80" />}
+      header={<ScreenHeader title="FairWork" onBack={() => navigation.goBack()} badgeText="49/100" />}
       footer={
         <View>
           <View style={{ paddingHorizontal: 20, paddingBottom: 12 }}>
@@ -80,7 +80,7 @@ export const LeaveFund49: React.FC<NativeStackScreenProps<RootStackParamList, 'L
       </Card>
 
       <AppText variant="subhead" color={Colors.ink2}>
-        FairTime giúp bạn tự theo dõi. Ngày nghỉ cần được công ty xác nhận theo quy trình riêng.
+        FairWork giúp bạn tự theo dõi. Ngày nghỉ cần được công ty xác nhận theo quy trình riêng.
       </AppText>
     </ScreenContainer>
   );

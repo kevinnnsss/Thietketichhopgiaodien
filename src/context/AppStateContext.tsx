@@ -10,6 +10,7 @@ import {
   INITIAL_LEAVES,
   INITIAL_EVIDENCE,
   WEEKLY_SHIFTS,
+  ShiftActionState,
   WorkLogEntry,
   PayslipItem,
   OcrField,
@@ -35,6 +36,10 @@ interface AppContextValue {
   profile: typeof INITIAL_PROFILE;
   updateProfile: (patch: Partial<typeof INITIAL_PROFILE>) => void;
   hourlyRate: number;
+  shiftActionState: ShiftActionState;
+  setShiftActionState: (state: ShiftActionState) => void;
+  endOtModalVisible: boolean;
+  setEndOtModalVisible: (v: boolean) => void;
   workLogs: Record<string, WorkLogEntry>;
   saveWorkLog: (entry: WorkLogEntry) => void;
   deleteWorkLog: (dateKey: string) => void;
@@ -59,17 +64,33 @@ interface AppContextValue {
   swapWeeklyShift: (date: string, newShift: string, newTime: string) => void;
   requestState: RequestState;
   updateRequestState: (patch: Partial<RequestState>) => void;
+  backupSelections: {
+    workLogs: boolean;
+    payslips: boolean;
+    bhxh: boolean;
+    evidence: boolean;
+  };
+  setBackupSelections: React.Dispatch<
+    React.SetStateAction<{
+      workLogs: boolean;
+      payslips: boolean;
+      bhxh: boolean;
+      evidence: boolean;
+    }>
+  >;
   toastMessage: string | null;
   showToast: (msg: string) => void;
   resetAllData: () => void;
 }
 
-const STORAGE_KEY = '@fairtime_app_state_v1';
+const STORAGE_KEY = '@fairwork_app_state_v2';
 
 const AppStateContext = createContext<AppContextValue | null>(null);
 
 export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [profile, setProfile] = useState(INITIAL_PROFILE);
+  const [shiftActionState, setShiftActionState] = useState<ShiftActionState>('working');
+  const [endOtModalVisible, setEndOtModalVisible] = useState(false);
   const [workLogs, setWorkLogs] = useState<Record<string, WorkLogEntry>>(INITIAL_WORK_LOGS);
   const [payslips, setPayslips] = useState<PayslipItem[]>(INITIAL_PAYSLIPS);
   const [ocrFields, setOcrFields] = useState<OcrField[]>(INITIAL_OCR_FIELDS);
@@ -79,6 +100,12 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [evidence] = useState<EvidenceRecord[]>(INITIAL_EVIDENCE);
   const [weeklyShifts, setWeeklyShifts] = useState(WEEKLY_SHIFTS);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [backupSelections, setBackupSelections] = useState({
+    workLogs: true,
+    payslips: true,
+    bhxh: true,
+    evidence: true,
+  });
   const [requestState, setRequestState] = useState<RequestState>({
     recipient: 'Phòng Nhân sự · May Thành Phát',
     tone: 'Lịch sự, đầy đủ',
@@ -100,6 +127,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           if (parsed.profile) setProfile((p) => ({ ...p, ...parsed.profile }));
           if (parsed.workLogs) setWorkLogs(parsed.workLogs);
           if (parsed.requestState) setRequestState(parsed.requestState);
+          if (parsed.shiftActionState) setShiftActionState(parsed.shiftActionState);
         } catch {
           // ignore malformed storage
         }
@@ -110,9 +138,9 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   useEffect(() => {
     AsyncStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ profile, workLogs, requestState })
+      JSON.stringify({ profile, workLogs, requestState, shiftActionState })
     ).catch(() => {});
-  }, [profile, workLogs, requestState]);
+  }, [profile, workLogs, requestState, shiftActionState]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -146,6 +174,9 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const saveWorkLog = (entry: WorkLogEntry) => {
     setWorkLogs((prev) => ({ ...prev, [entry.dateKey]: entry }));
+    if (entry.dateKey === '2026-11-21' && entry.otHours > 0) {
+      setShiftActionState('saved');
+    }
   };
 
   const deleteWorkLog = (dateKey: string) => {
@@ -198,6 +229,7 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setNotifications(INITIAL_NOTIFICATIONS);
     setLeaves(INITIAL_LEAVES);
     setWeeklyShifts(WEEKLY_SHIFTS);
+    setShiftActionState('working');
     AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
     showToast('Đã đặt lại toàn bộ dữ liệu mẫu trên máy');
   };
@@ -208,6 +240,10 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         profile,
         updateProfile,
         hourlyRate,
+        shiftActionState,
+        setShiftActionState,
+        endOtModalVisible,
+        setEndOtModalVisible,
         workLogs,
         saveWorkLog,
         deleteWorkLog,
@@ -227,6 +263,8 @@ export const AppStateProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         swapWeeklyShift,
         requestState,
         updateRequestState,
+        backupSelections,
+        setBackupSelections,
         toastMessage,
         showToast,
         resetAllData,

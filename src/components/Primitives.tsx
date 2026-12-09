@@ -22,9 +22,13 @@ import {
   ShieldCheck,
   X,
   Check,
+  Play,
+  LogOut,
+  Clock,
 } from 'lucide-react-native';
 import { Colors, Radius, Shadows, Spacing, Typography } from '../theme/tokens';
 import { useAppState } from '../context/AppStateContext';
+import { ShiftActionState } from '../data/mockData';
 
 type TypoVariant = keyof typeof Typography;
 
@@ -356,24 +360,78 @@ export const BrandSwitch: React.FC<{
   />
 );
 
-export const BottomTabBarInline: React.FC<{
+/**
+ * 5-slot FairWork Bottom Tab Bar with 4-state Center Action Button:
+ * - not_started: solid emerald "Vào ca"
+ * - working: outlined emerald "Ra ca"
+ * - overtime: warm amber "Tăng ca"
+ * - saved: soft green "Đã lưu"
+ */
+export const FairWorkTabBar: React.FC<{
   active: 'HomeTab' | 'CalendarTab' | 'PayslipsTab' | 'BhxhTab';
   onSelect: (tab: 'HomeTab' | 'CalendarTab' | 'PayslipsTab' | 'BhxhTab') => void;
-}> = ({ active, onSelect }) => {
-  const items: Array<{
-    key: 'HomeTab' | 'CalendarTab' | 'PayslipsTab' | 'BhxhTab';
+  shiftState?: ShiftActionState;
+  onCenterPress?: () => void;
+}> = ({ active, onSelect, shiftState = 'working', onCenterPress }) => {
+  const leftItems: Array<{
+    key: 'HomeTab' | 'CalendarTab';
     label: string;
     Icon: typeof Home;
   }> = [
     { key: 'HomeTab', label: 'Hôm nay', Icon: Home },
     { key: 'CalendarTab', label: 'Ngày công', Icon: Calendar },
+  ];
+
+  const rightItems: Array<{
+    key: 'PayslipsTab' | 'BhxhTab';
+    label: string;
+    Icon: typeof Receipt;
+  }> = [
     { key: 'PayslipsTab', label: 'Phiếu lương', Icon: Receipt },
     { key: 'BhxhTab', label: 'BHXH', Icon: ShieldCheck },
   ];
 
+  const centerConfig: Record<
+    ShiftActionState,
+    { label: string; bg: string; borderColor?: string; iconColor: string; textColor: string; Icon: typeof Play }
+  > = {
+    not_started: {
+      label: 'Vào ca',
+      bg: Colors.primary,
+      iconColor: '#FFFFFF',
+      textColor: Colors.primary,
+      Icon: Play,
+    },
+    working: {
+      label: 'Ra ca',
+      bg: Colors.surface,
+      borderColor: Colors.primary,
+      iconColor: Colors.primary,
+      textColor: Colors.primary,
+      Icon: LogOut,
+    },
+    overtime: {
+      label: 'Tăng ca',
+      bg: '#C26A0A',
+      iconColor: '#FFFFFF',
+      textColor: '#C26A0A',
+      Icon: Clock,
+    },
+    saved: {
+      label: 'Đã lưu',
+      bg: Colors.successSoft,
+      borderColor: Colors.success,
+      iconColor: Colors.success,
+      textColor: Colors.success,
+      Icon: Check,
+    },
+  };
+
+  const cfg = centerConfig[shiftState];
+
   return (
     <View style={styles.bottomTabBar}>
-      {items.map(({ key, label, Icon }) => {
+      {leftItems.map(({ key, label, Icon }) => {
         const isActive = active === key;
         const color = isActive ? Colors.primary : Colors.ink3;
         return (
@@ -383,11 +441,57 @@ export const BottomTabBarInline: React.FC<{
             onPress={() => onSelect(key)}
             style={styles.bottomTabItem}
           >
-            <Icon size={22} color={color} strokeWidth={isActive ? 2.1 : 1.75} />
+            <Icon size={21} color={color} strokeWidth={isActive ? 2.2 : 1.75} />
             <AppText
               variant="caption"
               color={color}
-              style={{ fontSize: 11, fontFamily: isActive ? Typography.headline.fontFamily : Typography.caption.fontFamily }}
+              style={{ fontSize: 10.5, fontFamily: isActive ? Typography.headline.fontFamily : Typography.caption.fontFamily }}
+            >
+              {label}
+            </AppText>
+          </TouchableOpacity>
+        );
+      })}
+
+      {/* Center Circular Action Button */}
+      <TouchableOpacity
+        activeOpacity={0.85}
+        onPress={onCenterPress}
+        style={styles.centerSlot}
+      >
+        <View
+          style={[
+            styles.centerCircle,
+            { backgroundColor: cfg.bg },
+            cfg.borderColor ? { borderWidth: 2, borderColor: cfg.borderColor } : undefined,
+          ]}
+        >
+          <cfg.Icon size={20} color={cfg.iconColor} strokeWidth={2.2} />
+        </View>
+        <AppText
+          variant="caption"
+          color={cfg.textColor}
+          style={{ fontSize: 10.5, fontFamily: Typography.headline.fontFamily, marginTop: 2 }}
+        >
+          {cfg.label}
+        </AppText>
+      </TouchableOpacity>
+
+      {rightItems.map(({ key, label, Icon }) => {
+        const isActive = active === key;
+        const color = isActive ? Colors.primary : Colors.ink3;
+        return (
+          <TouchableOpacity
+            key={key}
+            activeOpacity={0.8}
+            onPress={() => onSelect(key)}
+            style={styles.bottomTabItem}
+          >
+            <Icon size={21} color={color} strokeWidth={isActive ? 2.2 : 1.75} />
+            <AppText
+              variant="caption"
+              color={color}
+              style={{ fontSize: 10.5, fontFamily: isActive ? Typography.headline.fontFamily : Typography.caption.fontFamily }}
             >
               {label}
             </AppText>
@@ -395,6 +499,21 @@ export const BottomTabBarInline: React.FC<{
         );
       })}
     </View>
+  );
+};
+
+export const BottomTabBarInline: React.FC<{
+  active: 'HomeTab' | 'CalendarTab' | 'PayslipsTab' | 'BhxhTab';
+  onSelect: (tab: 'HomeTab' | 'CalendarTab' | 'PayslipsTab' | 'BhxhTab') => void;
+}> = ({ active, onSelect }) => {
+  const { shiftActionState } = useAppState();
+  return (
+    <FairWorkTabBar
+      active={active}
+      onSelect={onSelect}
+      shiftState={shiftActionState}
+      onCenterPress={() => onSelect('HomeTab')}
+    />
   );
 };
 
@@ -450,6 +569,9 @@ interface PickerOption {
   value: string;
 }
 
+/**
+ * Constrained to mobile frame width (maxWidth: 420) so bottom sheet never stretches full-screen on Web.
+ */
 export const PickerSheetModal: React.FC<{
   visible: boolean;
   title: string;
@@ -463,7 +585,7 @@ export const PickerSheetModal: React.FC<{
       <Pressable style={styles.sheetBox} onPress={(e) => e.stopPropagation()}>
         <View style={styles.sheetHandle} />
         <View style={styles.sheetHead}>
-          <AppText variant="title3">{title}</AppText>
+          <AppText variant="title3" style={{ flex: 1 }}>{title}</AppText>
           <TouchableOpacity onPress={onClose} style={styles.circleBtnSmall}>
             <X size={18} color={Colors.ink} />
           </TouchableOpacity>
@@ -528,6 +650,45 @@ export const ConfirmModal: React.FC<{
             onPress={onConfirm}
             style={{ flex: 1 }}
           />
+        </View>
+      </Pressable>
+    </Pressable>
+  </Modal>
+);
+
+/**
+ * 11 · Kết thúc tăng ca (bảng xác nhận nhanh)
+ */
+export const EndOvertimeModal: React.FC<{
+  visible: boolean;
+  onSaveNow: () => void;
+  onEditHours: () => void;
+  onClose: () => void;
+}> = ({ visible, onSaveNow, onEditHours, onClose }) => (
+  <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Pressable style={styles.modalBackdrop} onPress={onClose}>
+      <Pressable style={styles.sheetBox} onPress={(e) => e.stopPropagation()}>
+        <View style={styles.sheetHandle} />
+        <View style={styles.sheetHead}>
+          <AppText variant="title3">Kết thúc tăng ca hôm nay?</AppText>
+          <TouchableOpacity onPress={onClose} style={styles.circleBtnSmall}>
+            <X size={18} color={Colors.ink} />
+          </TouchableOpacity>
+        </View>
+        <Card tone="soft" style={{ marginBottom: 14, gap: 4 }}>
+          <AppText variant="footnote" color={Colors.primary}>
+            Tự động ghi nhận từ 16:30 đến 19:30
+          </AppText>
+          <AppText variant="title2" color={Colors.primary}>
+            3 giờ tăng ca · +121.154đ
+          </AppText>
+          <AppText variant="footnote" color={Colors.ink2}>
+            Áp dụng hệ số ngày thường 150% (Điều 98 BLLĐ)
+          </AppText>
+        </Card>
+        <View style={{ gap: 10 }}>
+          <AppButton label="Lưu ngay (+121.154đ)" onPress={onSaveNow} />
+          <AppButton label="Sửa giờ chi tiết" variant="secondary" onPress={onEditHours} />
         </View>
       </Pressable>
     </Pressable>
@@ -637,17 +798,35 @@ const styles = StyleSheet.create({
   },
   bottomTabBar: {
     flexDirection: 'row',
+    alignItems: 'flex-end',
     backgroundColor: Colors.surface,
     borderTopWidth: 1,
     borderTopColor: Colors.line,
-    paddingTop: 8,
-    paddingBottom: 10,
-    paddingHorizontal: 8,
+    paddingTop: 6,
+    paddingBottom: 8,
+    paddingHorizontal: 6,
+    height: 70,
   },
   bottomTabItem: {
     flex: 1,
     alignItems: 'center',
-    gap: 4,
+    justifyContent: 'center',
+    gap: 3,
+    paddingBottom: 2,
+  },
+  centerSlot: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    marginTop: -20,
+  },
+  centerCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...Shadows.floating,
   },
   toast: {
     position: 'absolute',
@@ -667,14 +846,17 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.overlay,
     justifyContent: 'flex-end',
+    alignItems: 'center',
   },
   sheetBox: {
+    width: '100%',
+    maxWidth: 420,
     backgroundColor: Colors.surface,
     borderTopLeftRadius: Radius.xxl,
     borderTopRightRadius: Radius.xxl,
     paddingHorizontal: Spacing.page,
     paddingTop: 10,
-    paddingBottom: 28,
+    paddingBottom: 24,
   },
   sheetHandle: {
     width: 40,
@@ -703,9 +885,12 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.overlay,
     justifyContent: 'center',
+    alignItems: 'center',
     padding: 24,
   },
   dialogBox: {
+    width: '100%',
+    maxWidth: 380,
     backgroundColor: Colors.surface,
     borderRadius: Radius.xl,
     padding: 20,
