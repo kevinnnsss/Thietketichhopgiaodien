@@ -12,7 +12,7 @@ npm install
 npx expo start
 ```
 
-* **Mở trực tiếp file `index.html` (không cần mở PowerShell):** Nhấp đúp file [`index.html`](./index.html) ngay ở thư mục gốc `FairTimeApp/` để mở bằng Chrome / Edge là chạy ngay (hoặc mở `index.html` bên ngoài nếu tải toàn bộ thư mục). Để đóng gói lại bản tĩnh mới nhất sau khi sửa code, chạy `npm run build:web`.
+* **Mở trực tiếp file `index.html` (không cần mở PowerShell):** Nhấp đúp file [`index.html`](./index.html) ngay ở thư mục gốc `FairTimeApp/` để mở bằng Chrome / Edge là chạy ngay (bản gọn tất cả trong 1 file duy nhất, không cần thư mục phụ đi kèm). Để đóng gói lại sau khi sửa code, chạy `npm run build:web`.
 * **Trên điện thoại thật (iOS / Android):** Cài ứng dụng **Expo Go**, quét mã QR hiển thị trên terminal.
 * **Trên trình duyệt qua dev server:** Nhấn phím `w` trong terminal hoặc chạy `npx expo start --web`.
 
