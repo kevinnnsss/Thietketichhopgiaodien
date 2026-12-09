@@ -1,12 +1,31 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const distDir = path.resolve(process.cwd(), 'dist');
-const indexPath = path.join(distDir, 'index.html');
+const rootDir = process.cwd();
+const distDir = path.resolve(rootDir, 'dist');
+const distIndexPath = path.join(distDir, 'index.html');
 
-if (!fs.existsSync(indexPath)) {
+if (!fs.existsSync(distIndexPath)) {
   console.error('dist/index.html not found. Run expo export --platform web first.');
   process.exit(1);
+}
+
+const rootExpoDir = path.join(rootDir, '_expo');
+const rootWebAssetsDir = path.join(rootDir, 'web_assets');
+const rootIndexPath = path.join(rootDir, 'index.html');
+const rootFaviconPath = path.join(rootDir, 'favicon.ico');
+
+// Clean previous root web build artifacts so old hashed bundles don't accumulate
+fs.rmSync(rootExpoDir, { recursive: true, force: true });
+fs.rmSync(rootWebAssetsDir, { recursive: true, force: true });
+
+// Copy _expo, assets -> web_assets, favicon.ico to project root
+fs.cpSync(path.join(distDir, '_expo'), rootExpoDir, { recursive: true });
+if (fs.existsSync(path.join(distDir, 'assets'))) {
+  fs.cpSync(path.join(distDir, 'assets'), rootWebAssetsDir, { recursive: true });
+}
+if (fs.existsSync(path.join(distDir, 'favicon.ico'))) {
+  fs.copyFileSync(path.join(distDir, 'favicon.ico'), rootFaviconPath);
 }
 
 const fontWeights = [
@@ -16,7 +35,7 @@ const fontWeights = [
   { name: 'BeVietnamPro_700Bold', weight: 700, folder: '700Bold' },
 ];
 
-const fontBase = path.join(distDir, 'assets', 'node_modules', '@expo-google-fonts', 'be-vietnam-pro');
+const fontBase = path.join(rootWebAssetsDir, 'node_modules', '@expo-google-fonts', 'be-vietnam-pro');
 let fontFaceCss = '';
 
 for (const fw of fontWeights) {
@@ -24,7 +43,7 @@ for (const fw of fontWeights) {
   if (fs.existsSync(dir)) {
     const ttf = fs.readdirSync(dir).find((f) => f.endsWith('.ttf'));
     if (ttf) {
-      const relUrl = `./assets/node_modules/@expo-google-fonts/be-vietnam-pro/${fw.folder}/${ttf}`;
+      const relUrl = `./web_assets/node_modules/@expo-google-fonts/be-vietnam-pro/${fw.folder}/${ttf}`;
       fontFaceCss += `
       @font-face {
         font-family: '${fw.name}';
@@ -37,30 +56,28 @@ for (const fw of fontWeights) {
   }
 }
 
-let html = fs.readFileSync(indexPath, 'utf8');
+let html = fs.readFileSync(distIndexPath, 'utf8');
 html = html
   .replaceAll('href="/favicon.ico"', 'href="./favicon.ico"')
   .replaceAll('src="/_expo/', 'src="./_expo/');
 
 if (fontFaceCss && !html.includes('@font-face')) {
-  html = html.replace(
-    '</style>',
-    `${fontFaceCss}\n    </style>`
-  );
+  html = html.replace('</style>', `${fontFaceCss}\n    </style>`);
 }
 
-fs.writeFileSync(indexPath, html, 'utf8');
+fs.writeFileSync(rootIndexPath, html, 'utf8');
+fs.writeFileSync(distIndexPath, html.replaceAll('./web_assets/', './assets/'), 'utf8');
 
-const webJsDir = path.join(distDir, '_expo', 'static', 'js', 'web');
+const webJsDir = path.join(rootExpoDir, 'static', 'js', 'web');
 if (fs.existsSync(webJsDir)) {
   for (const file of fs.readdirSync(webJsDir)) {
     if (file.endsWith('.js')) {
       const fullPath = path.join(webJsDir, file);
       let js = fs.readFileSync(fullPath, 'utf8');
-      js = js.replaceAll('"/assets/', '"./assets/');
+      js = js.replaceAll('"/assets/', '"./web_assets/');
       fs.writeFileSync(fullPath, js, 'utf8');
     }
   }
 }
 
-console.log('Portable web build ready at:', indexPath);
+console.log('Portable root index.html ready at:', rootIndexPath);

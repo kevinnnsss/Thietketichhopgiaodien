@@ -6,6 +6,8 @@
   "exclude": [
     "node_modules",
     "dist",
-    "web-build"
+    "web-build",
+    "_expo",
+    "web_assets"
   ]
 }
