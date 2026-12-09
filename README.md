@@ -12,8 +12,9 @@ npm install
 npx expo start
 ```
 
+* **Mở trực tiếp file `index.html` (không cần mở PowerShell):** Mở file [`dist/index.html`](./dist/index.html) bằng trình duyệt (Chrome / Edge). Để đóng gói lại bản tĩnh mới nhất sau khi sửa code, chạy `npm run build:web`.
 * **Trên điện thoại thật (iOS / Android):** Cài ứng dụng **Expo Go**, quét mã QR hiển thị trên terminal.
-* **Trên trình duyệt (Web Preview):** Nhấn phím `w` trong terminal hoặc chạy `npx expo start --web`.
+* **Trên trình duyệt qua dev server:** Nhấn phím `w` trong terminal hoặc chạy `npx expo start --web`.
 
 ---
 

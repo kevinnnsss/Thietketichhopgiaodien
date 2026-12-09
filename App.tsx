@@ -16,14 +16,14 @@ import { Colors } from './src/theme/tokens';
 
 export default function App() {
   const [currentRoute, setCurrentRoute] = useState('Splash01');
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     BeVietnamPro_400Regular,
     BeVietnamPro_500Medium,
     BeVietnamPro_600SemiBold,
     BeVietnamPro_700Bold,
   });
 
-  if (!fontsLoaded) {
+  if (!fontsLoaded && !fontError) {
     return (
       <View style={{ flex: 1, backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center' }}>
         <ActivityIndicator size="large" color="#FFFFFF" />

@@ -30,6 +30,7 @@ import {
 import { Colors, Radius, Shadows, Spacing, Typography } from '../theme/tokens';
 import { useAppState } from '../context/AppStateContext';
 import { ShiftActionState } from '../data/mockData';
+import { InFramePortal, useInFrameOverlay } from './IPhone17Frame';
 
 type TypoVariant = keyof typeof Typography;
 
@@ -577,8 +578,30 @@ interface PickerOption {
   value: string;
 }
 
+const FrameModalWrapper: React.FC<{
+  id: string;
+  visible: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+}> = ({ id, visible, onClose, children }) => {
+  const inFrame = useInFrameOverlay();
+  if (Platform.OS === 'web' && inFrame) {
+    return (
+      <InFramePortal id={id} visible={visible}>
+        {children}
+      </InFramePortal>
+    );
+  }
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      {children}
+    </Modal>
+  );
+};
+
 /**
- * Constrained to mobile frame width (maxWidth: 420) so bottom sheet never stretches full-screen on Web.
+ * Constrained cleanly inside the iPhone 17 frame on Web (via InFramePortal)
+ * and native Modal on iOS/Android.
  */
 export const PickerSheetModal: React.FC<{
   visible: boolean;
@@ -587,52 +610,55 @@ export const PickerSheetModal: React.FC<{
   selectedValue?: string;
   onSelect: (value: string) => void;
   onClose: () => void;
-}> = ({ visible, title, options, selectedValue, onSelect, onClose }) => (
-  <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-    <Pressable style={styles.modalBackdrop} onPress={onClose}>
-      <Pressable style={styles.sheetBox} onPress={(e) => e.stopPropagation()}>
-        <View style={styles.sheetHandle} />
-        <View style={styles.sheetHead}>
-          <AppText variant="title3" style={{ flex: 1 }}>{title}</AppText>
-          <TouchableOpacity onPress={onClose} style={styles.circleBtnSmall}>
-            <X size={18} color={Colors.ink} />
-          </TouchableOpacity>
-        </View>
-        <View style={{ gap: 8 }}>
-          {options.map((opt) => {
-            const active = opt.value === selectedValue;
-            return (
-              <TouchableOpacity
-                key={opt.value}
-                activeOpacity={0.8}
-                onPress={() => {
-                  onSelect(opt.value);
-                  onClose();
-                }}
-                style={[
-                  styles.sheetOption,
-                  active && { backgroundColor: Colors.primarySoft, borderColor: Colors.primary },
-                ]}
-              >
-                <View style={{ flex: 1 }}>
-                  <AppText variant="headline" color={active ? Colors.primary : Colors.ink} style={{ fontSize: 15 }}>
-                    {opt.label}
-                  </AppText>
-                  {opt.subtitle && (
-                    <AppText variant="footnote" color={Colors.ink2}>
-                      {opt.subtitle}
+}> = ({ visible, title, options, selectedValue, onSelect, onClose }) => {
+  const modalId = React.useId();
+  return (
+    <FrameModalWrapper id={`picker-${modalId}`} visible={visible} onClose={onClose}>
+      <Pressable style={styles.modalBackdrop} onPress={onClose}>
+        <Pressable style={styles.sheetBox} onPress={(e) => e.stopPropagation()}>
+          <View style={styles.sheetHandle} />
+          <View style={styles.sheetHead}>
+            <AppText variant="title3" style={{ flex: 1 }}>{title}</AppText>
+            <TouchableOpacity onPress={onClose} style={styles.circleBtnSmall}>
+              <X size={18} color={Colors.ink} />
+            </TouchableOpacity>
+          </View>
+          <View style={{ gap: 8 }}>
+            {options.map((opt) => {
+              const active = opt.value === selectedValue;
+              return (
+                <TouchableOpacity
+                  key={opt.value}
+                  activeOpacity={0.8}
+                  onPress={() => {
+                    onSelect(opt.value);
+                    onClose();
+                  }}
+                  style={[
+                    styles.sheetOption,
+                    active && { backgroundColor: Colors.primarySoft, borderColor: Colors.primary },
+                  ]}
+                >
+                  <View style={{ flex: 1 }}>
+                    <AppText variant="headline" color={active ? Colors.primary : Colors.ink} style={{ fontSize: 15 }}>
+                      {opt.label}
                     </AppText>
-                  )}
-                </View>
-                {active && <Check size={18} color={Colors.primary} />}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+                    {opt.subtitle && (
+                      <AppText variant="footnote" color={Colors.ink2}>
+                        {opt.subtitle}
+                      </AppText>
+                    )}
+                  </View>
+                  {active && <Check size={18} color={Colors.primary} />}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </Pressable>
       </Pressable>
-    </Pressable>
-  </Modal>
-);
+    </FrameModalWrapper>
+  );
+};
 
 export const ConfirmModal: React.FC<{
   visible: boolean;
@@ -642,27 +668,30 @@ export const ConfirmModal: React.FC<{
   danger?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
-}> = ({ visible, title, message, confirmLabel = 'Xác nhận', danger = false, onConfirm, onCancel }) => (
-  <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
-    <Pressable style={styles.modalCenterBackdrop} onPress={onCancel}>
-      <Pressable style={styles.dialogBox} onPress={(e) => e.stopPropagation()}>
-        <AppText variant="title3">{title}</AppText>
-        <AppText variant="subhead" color={Colors.ink2} style={{ marginTop: 8, marginBottom: 20 }}>
-          {message}
-        </AppText>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
-          <AppButton label="Huỷ" variant="secondary" onPress={onCancel} style={{ flex: 1 }} />
-          <AppButton
-            label={confirmLabel}
-            variant={danger ? 'danger' : 'primary'}
-            onPress={onConfirm}
-            style={{ flex: 1 }}
-          />
-        </View>
+}> = ({ visible, title, message, confirmLabel = 'Xác nhận', danger = false, onConfirm, onCancel }) => {
+  const modalId = React.useId();
+  return (
+    <FrameModalWrapper id={`confirm-${modalId}`} visible={visible} onClose={onCancel}>
+      <Pressable style={styles.modalCenterBackdrop} onPress={onCancel}>
+        <Pressable style={styles.dialogBox} onPress={(e) => e.stopPropagation()}>
+          <AppText variant="title3">{title}</AppText>
+          <AppText variant="subhead" color={Colors.ink2} style={{ marginTop: 8, marginBottom: 20 }}>
+            {message}
+          </AppText>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <AppButton label="Huỷ" variant="secondary" onPress={onCancel} style={{ flex: 1 }} />
+            <AppButton
+              label={confirmLabel}
+              variant={danger ? 'danger' : 'primary'}
+              onPress={onConfirm}
+              style={{ flex: 1 }}
+            />
+          </View>
+        </Pressable>
       </Pressable>
-    </Pressable>
-  </Modal>
-);
+    </FrameModalWrapper>
+  );
+};
 
 /**
  * 11 · Kết thúc tăng ca (bảng xác nhận nhanh)
@@ -672,36 +701,39 @@ export const EndOvertimeModal: React.FC<{
   onSaveNow: () => void;
   onEditHours: () => void;
   onClose: () => void;
-}> = ({ visible, onSaveNow, onEditHours, onClose }) => (
-  <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-    <Pressable style={styles.modalBackdrop} onPress={onClose}>
-      <Pressable style={styles.sheetBox} onPress={(e) => e.stopPropagation()}>
-        <View style={styles.sheetHandle} />
-        <View style={styles.sheetHead}>
-          <AppText variant="title3">Kết thúc tăng ca hôm nay?</AppText>
-          <TouchableOpacity onPress={onClose} style={styles.circleBtnSmall}>
-            <X size={18} color={Colors.ink} />
-          </TouchableOpacity>
-        </View>
-        <Card tone="soft" style={{ marginBottom: 14, gap: 4 }}>
-          <AppText variant="footnote" color={Colors.primary}>
-            Tự động ghi nhận từ 16:30 đến 19:30
-          </AppText>
-          <AppText variant="title2" color={Colors.primary}>
-            3 giờ tăng ca · +121.154đ
-          </AppText>
-          <AppText variant="footnote" color={Colors.ink2}>
-            Áp dụng hệ số ngày thường 150% (Điều 98 BLLĐ)
-          </AppText>
-        </Card>
-        <View style={{ gap: 10 }}>
-          <AppButton label="Lưu ngay (+121.154đ)" onPress={onSaveNow} />
-          <AppButton label="Sửa giờ chi tiết" variant="secondary" onPress={onEditHours} />
-        </View>
+}> = ({ visible, onSaveNow, onEditHours, onClose }) => {
+  const modalId = React.useId();
+  return (
+    <FrameModalWrapper id={`end-ot-${modalId}`} visible={visible} onClose={onClose}>
+      <Pressable style={styles.modalBackdrop} onPress={onClose}>
+        <Pressable style={styles.sheetBox} onPress={(e) => e.stopPropagation()}>
+          <View style={styles.sheetHandle} />
+          <View style={styles.sheetHead}>
+            <AppText variant="title3">Kết thúc tăng ca hôm nay?</AppText>
+            <TouchableOpacity onPress={onClose} style={styles.circleBtnSmall}>
+              <X size={18} color={Colors.ink} />
+            </TouchableOpacity>
+          </View>
+          <Card tone="soft" style={{ marginBottom: 14, gap: 4 }}>
+            <AppText variant="footnote" color={Colors.primary}>
+              Tự động ghi nhận từ 16:30 đến 19:30
+            </AppText>
+            <AppText variant="title2" color={Colors.primary}>
+              3 giờ tăng ca · +121.154đ
+            </AppText>
+            <AppText variant="footnote" color={Colors.ink2}>
+              Áp dụng hệ số ngày thường 150% (Điều 98 BLLĐ)
+            </AppText>
+          </Card>
+          <View style={{ gap: 10 }}>
+            <AppButton label="Lưu ngay (+121.154đ)" onPress={onSaveNow} />
+            <AppButton label="Sửa giờ chi tiết" variant="secondary" onPress={onEditHours} />
+          </View>
+        </Pressable>
       </Pressable>
-    </Pressable>
-  </Modal>
-);
+    </FrameModalWrapper>
+  );
+};
 
 const styles = StyleSheet.create({
   safe: { flex: 1 },
@@ -864,7 +896,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: Radius.xxl,
     paddingHorizontal: Spacing.page,
     paddingTop: 10,
-    paddingBottom: 28,
+    paddingBottom: 34,
   },
   sheetHandle: {
     width: 40,
