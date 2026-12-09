@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, NavigationState } from '@react-navigation/native';
 import { createNativeStackNavigator, NativeStackScreenProps } from '@react-navigation/native-stack';
 import { createBottomTabNavigator, BottomTabBarProps } from '@react-navigation/bottom-tabs';
 
@@ -199,9 +199,25 @@ const MainTabs: React.FC<NativeStackScreenProps<RootStackParamList, 'MainTabs'>>
   );
 };
 
-export const AppNavigator: React.FC = () => {
+function getActiveRouteName(state?: NavigationState): string | undefined {
+  if (!state) return undefined;
+  const route = state.routes[state.index];
+  if (route.state) {
+    return getActiveRouteName(route.state as NavigationState);
+  }
+  return route.name;
+}
+
+export const AppNavigator: React.FC<{ onRouteChange?: (name: string) => void }> = ({
+  onRouteChange,
+}) => {
   return (
-    <NavigationContainer>
+    <NavigationContainer
+      onStateChange={(state) => {
+        const name = getActiveRouteName(state);
+        if (name && onRouteChange) onRouteChange(name);
+      }}
+    >
       <Stack.Navigator
         initialRouteName="Splash01"
         screenOptions={{

@@ -966,7 +966,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.darkStage,
     paddingHorizontal: 20,
-    paddingTop: 52,
+    paddingTop: 60,
     paddingBottom: 34,
     justifyContent: 'space-between',
   },

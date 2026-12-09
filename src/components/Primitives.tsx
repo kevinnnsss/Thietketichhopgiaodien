@@ -10,6 +10,7 @@ import {
   Modal,
   Pressable,
   Switch,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -372,7 +373,8 @@ export const FairWorkTabBar: React.FC<{
   onSelect: (tab: 'HomeTab' | 'CalendarTab' | 'PayslipsTab' | 'BhxhTab') => void;
   shiftState?: ShiftActionState;
   onCenterPress?: () => void;
-}> = ({ active, onSelect, shiftState = 'working', onCenterPress }) => {
+  insideSafeArea?: boolean;
+}> = ({ active, onSelect, shiftState = 'working', onCenterPress, insideSafeArea = false }) => {
   const leftItems: Array<{
     key: 'HomeTab' | 'CalendarTab';
     label: string;
@@ -430,7 +432,12 @@ export const FairWorkTabBar: React.FC<{
   const cfg = centerConfig[shiftState];
 
   return (
-    <View style={styles.bottomTabBar}>
+    <View
+      style={[
+        styles.bottomTabBar,
+        !insideSafeArea && Platform.OS === 'web' ? { height: 86, paddingBottom: 24 } : undefined,
+      ]}
+    >
       {leftItems.map(({ key, label, Icon }) => {
         const isActive = active === key;
         const color = isActive ? Colors.primary : Colors.ink3;
@@ -513,6 +520,7 @@ export const BottomTabBarInline: React.FC<{
       onSelect={onSelect}
       shiftState={shiftActionState}
       onCenterPress={() => onSelect('HomeTab')}
+      insideSafeArea
     />
   );
 };
@@ -850,13 +858,13 @@ const styles = StyleSheet.create({
   },
   sheetBox: {
     width: '100%',
-    maxWidth: 420,
+    maxWidth: 402,
     backgroundColor: Colors.surface,
     borderTopLeftRadius: Radius.xxl,
     borderTopRightRadius: Radius.xxl,
     paddingHorizontal: Spacing.page,
     paddingTop: 10,
-    paddingBottom: 24,
+    paddingBottom: 28,
   },
   sheetHandle: {
     width: 40,

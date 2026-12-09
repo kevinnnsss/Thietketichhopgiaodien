@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, ActivityIndicator, Platform } from 'react-native';
+import React, { useState } from 'react';
+import { View, ActivityIndicator } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
@@ -11,9 +11,11 @@ import {
 } from '@expo-google-fonts/be-vietnam-pro';
 import { AppStateProvider } from './src/context/AppStateContext';
 import { AppNavigator } from './src/navigation/AppNavigator';
+import { IPhone17Frame } from './src/components/IPhone17Frame';
 import { Colors } from './src/theme/tokens';
 
 export default function App() {
+  const [currentRoute, setCurrentRoute] = useState('Splash01');
   const [fontsLoaded] = useFonts({
     BeVietnamPro_400Regular,
     BeVietnamPro_500Medium,
@@ -33,37 +35,9 @@ export default function App() {
     <SafeAreaProvider>
       <AppStateProvider>
         <StatusBar style="dark" />
-        {/* On web desktop preview, frame nicely at mobile width while full-screen on native devices */}
-        <View
-          style={
-            Platform.OS === 'web'
-              ? {
-                  flex: 1,
-                  backgroundColor: '#E5E3DC',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }
-              : { flex: 1 }
-          }
-        >
-          <View
-            style={
-              Platform.OS === 'web'
-                ? {
-                    width: '100%',
-                    maxWidth: 420,
-                    height: '100%',
-                    maxHeight: 880,
-                    backgroundColor: Colors.bg,
-                    overflow: 'hidden',
-                    borderRadius: 24,
-                  }
-                : { flex: 1 }
-            }
-          >
-            <AppNavigator />
-          </View>
-        </View>
+        <IPhone17Frame currentRouteName={currentRoute}>
+          <AppNavigator onRouteChange={setCurrentRoute} />
+        </IPhone17Frame>
       </AppStateProvider>
     </SafeAreaProvider>
   );
