@@ -35,7 +35,7 @@ export const LeaveFund49: React.FC<NativeStackScreenProps<RootStackParamList, 'L
           </View>
           <BottomTabBarInline
             active="CalendarTab"
-            onSelect={(tab) => navigation.navigate('MainTabs', { initialTab: tab })}
+            onSelect={(tab) => navigation.navigate('MainTabs', { screen: tab })}
           />
         </View>
       }

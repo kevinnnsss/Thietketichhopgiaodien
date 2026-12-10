@@ -32,7 +32,7 @@ export const RequestDossier73: React.FC<NativeStackScreenProps<RootStackParamLis
           </View>
           <BottomTabBarInline
             active="HomeTab"
-            onSelect={(tab) => navigation.navigate('MainTabs', { initialTab: tab })}
+            onSelect={(tab) => navigation.navigate('MainTabs', { screen: tab })}
           />
         </View>
       }
@@ -151,7 +151,7 @@ export const BackpayReceived76: React.FC<NativeStackScreenProps<RootStackParamLi
   return (
     <ScreenContainer
       header={<ScreenHeader title="Đã nhận khoản trả bù" onBack={() => navigation.goBack()} badgeText="76/80" />}
-      footer={<AppButton label="Về Trang chủ" onPress={() => navigation.navigate('MainTabs', { initialTab: 'HomeTab' })} />}
+      footer={<AppButton label="Về Trang chủ" onPress={() => navigation.navigate('MainTabs', { screen: 'HomeTab' })} />}
     >
       <Card tone="soft" style={{ alignItems: 'center', paddingVertical: 32, gap: 10 }}>
         <View style={styles.circleCheck}>
@@ -262,7 +262,7 @@ export const ExportComplete80: React.FC<NativeStackScreenProps<RootStackParamLis
   return (
     <ScreenContainer
       header={<ScreenHeader title="Xuất dữ liệu hoàn tất" onBack={() => navigation.goBack()} badgeText="80/80" />}
-      footer={<AppButton label="Quay lại Trang chủ" onPress={() => navigation.navigate('MainTabs', { initialTab: 'HomeTab' })} />}
+      footer={<AppButton label="Quay lại Trang chủ" onPress={() => navigation.navigate('MainTabs', { screen: 'HomeTab' })} />}
     >
       <Card tone="soft" style={{ alignItems: 'center', paddingVertical: 32, gap: 10 }}>
         <View style={styles.circleCheck}>

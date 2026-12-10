@@ -35,7 +35,7 @@ export const IncomeReport57: React.FC<NativeStackScreenProps<RootStackParamList,
           </View>
           <BottomTabBarInline
             active="PayslipsTab"
-            onSelect={(tab) => navigation.navigate('MainTabs', { initialTab: tab })}
+            onSelect={(tab) => navigation.navigate('MainTabs', { screen: tab })}
           />
         </View>
       }

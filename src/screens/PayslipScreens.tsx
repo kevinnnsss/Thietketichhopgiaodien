@@ -561,7 +561,7 @@ export const CompareResult24: React.FC<NativeStackScreenProps<RootStackParamList
             label="Lưu lại, xử lý sau"
             variant="text"
             compact
-            onPress={() => navigation.navigate('MainTabs', { initialTab: 'PayslipsTab' })}
+            onPress={() => navigation.navigate('MainTabs', { screen: 'PayslipsTab' })}
           />
         </View>
       }

@@ -392,7 +392,7 @@ export const RestoreComplete100: React.FC<NativeStackScreenProps<RootStackParamL
   return (
     <ScreenContainer
       header={<ScreenHeader title="Khôi phục hoàn tất" onBack={() => navigation.goBack()} badgeText="100/100" />}
-      footer={<AppButton label="Về Trang chủ FairWork" onPress={() => navigation.navigate('MainTabs', { initialTab: 'HomeTab' })} />}
+      footer={<AppButton label="Về Trang chủ FairWork" onPress={() => navigation.navigate('MainTabs', { screen: 'HomeTab' })} />}
     >
       <Card tone="soft" style={{ alignItems: 'center', paddingVertical: 32, gap: 10 }}>
         <View style={styles.circleCheck}>

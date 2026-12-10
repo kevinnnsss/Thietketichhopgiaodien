@@ -12,7 +12,7 @@ import {
   Switch,
   Platform,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   ChevronLeft,
   ChevronRight,
@@ -193,28 +193,22 @@ export const Card: React.FC<CardProps> = ({
       ? Colors.dangerLine
       : undefined;
 
-  const content = (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: bgMap[tone] },
-        borderColor ? { borderWidth: 1, borderColor } : undefined,
-        tone === 'white' ? Shadows.card : undefined,
-        style,
-      ]}
-    >
-      {children}
-    </View>
-  );
+  const cardStyle = [
+    styles.card,
+    { backgroundColor: bgMap[tone] },
+    borderColor ? { borderWidth: 1, borderColor } : undefined,
+    tone === 'white' ? Shadows.card : undefined,
+    style,
+  ];
 
   if (onPress) {
     return (
-      <TouchableOpacity activeOpacity={0.85} onPress={onPress}>
-        {content}
+      <TouchableOpacity activeOpacity={0.85} onPress={onPress} style={cardStyle}>
+        {children}
       </TouchableOpacity>
     );
   }
-  return content;
+  return <View style={cardStyle}>{children}</View>;
 };
 
 interface ScreenHeaderProps {
@@ -430,13 +424,20 @@ export const FairWorkTabBar: React.FC<{
     },
   };
 
+  const insets = useSafeAreaInsets();
+  const bottomInset = !insideSafeArea
+    ? Platform.OS === 'web'
+      ? 24
+      : Math.max(insets.bottom, 8)
+    : 8;
+
   const cfg = centerConfig[shiftState];
 
   return (
     <View
       style={[
         styles.bottomTabBar,
-        !insideSafeArea && Platform.OS === 'web' ? { height: 86, paddingBottom: 24 } : undefined,
+        { height: 62 + bottomInset, paddingBottom: bottomInset },
       ]}
     >
       {leftItems.map(({ key, label, Icon }) => {

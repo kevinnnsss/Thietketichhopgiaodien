@@ -413,7 +413,7 @@ export const HomeScreen10: React.FC = () => {
         <ChevronRight size={18} color={Colors.ink3} />
       </Card>
 
-      <Card onPress={() => navigation.navigate('MainTabs', { initialTab: 'BhxhTab' })} style={styles.actionCardRow}>
+      <Card onPress={() => navigation.navigate('MainTabs', { screen: 'BhxhTab' })} style={styles.actionCardRow}>
         <View style={[styles.squareIcon, { backgroundColor: Colors.dangerSoft }]}>
           <ShieldAlert size={20} color={Colors.danger} />
         </View>
@@ -650,12 +650,12 @@ export const HomeSaved12: React.FC<NativeStackScreenProps<RootStackParamList, 'H
 
   return (
     <ScreenContainer
-      header={<ScreenHeader title="Đã lưu giờ công" onBack={() => navigation.replace('MainTabs', { initialTab: 'HomeTab' })} />}
+      header={<ScreenHeader title="Đã lưu giờ công" onBack={() => navigation.replace('MainTabs', { screen: 'HomeTab' })} />}
       footer={
         <View style={{ gap: 10 }}>
           <AppButton
             label="Về Trang chủ"
-            onPress={() => navigation.replace('MainTabs', { initialTab: 'HomeTab' })}
+            onPress={() => navigation.replace('MainTabs', { screen: 'HomeTab' })}
           />
           <AppButton
             label="Xem chi tiết ngày 21/11"
@@ -1078,7 +1078,7 @@ export const Notifications15: React.FC<NativeStackScreenProps<RootStackParamList
                   onPress={() => {
                     if (item.targetRoute === 'LogHours11') navigation.navigate('LogHours11');
                     else if (item.targetRoute === 'CompareResult24') navigation.navigate('CompareResult24');
-                    else if (item.targetRoute === 'BhxhTab') navigation.navigate('MainTabs', { initialTab: 'BhxhTab' });
+                    else if (item.targetRoute === 'BhxhTab') navigation.navigate('MainTabs', { screen: 'BhxhTab' });
                     else if (item.targetRoute === 'ScanFrame18') navigation.navigate('ScanFrame18');
                     else navigation.navigate('PayslipMatched27');
                   }}
@@ -1336,7 +1336,7 @@ export const NotificationsRead37: React.FC<NativeStackScreenProps<RootStackParam
   return (
     <ScreenContainer
       header={<ScreenHeader title="Thông báo" onBack={() => navigation.goBack()} />}
-      footer={<AppButton label="Quay lại Trang chủ" onPress={() => navigation.navigate('MainTabs', { initialTab: 'HomeTab' })} />}
+      footer={<AppButton label="Quay lại Trang chủ" onPress={() => navigation.navigate('MainTabs', { screen: 'HomeTab' })} />}
     >
       <Card style={{ alignItems: 'center', paddingVertical: 40, gap: 12 }}>
         <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: Colors.successSoft, alignItems: 'center', justifyContent: 'center' }}>

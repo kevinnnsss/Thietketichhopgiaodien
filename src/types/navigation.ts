@@ -1,6 +1,15 @@
+import { NavigatorScreenParams } from '@react-navigation/native';
+
+export type TabParamList = {
+  HomeTab: undefined;
+  CalendarTab: undefined;
+  PayslipsTab: undefined;
+  BhxhTab: undefined;
+};
+
 export type RootStackParamList = {
   // Tab Container (holds screens 10/10a/10b/12, 13, 17, 28)
-  MainTabs: { initialTab?: 'HomeTab' | 'CalendarTab' | 'PayslipsTab' | 'BhxhTab' } | undefined;
+  MainTabs: NavigatorScreenParams<TabParamList> | undefined;
 
   // Section 01 · Làm quen · Thiết lập lần đầu (01 - 08)
   Splash01: undefined;
@@ -149,15 +158,15 @@ export const SCREEN_CATALOG: ScreenCatalogItem[] = [
   { code: '08', route: 'SetupOtRates08', title: 'Thiết lập · Hệ số tăng ca', section: '01 · Làm quen & Thiết lập' },
 
   { code: '09', route: 'LockReminder09', title: 'Nhắc ghi giờ · Màn hình khoá', section: '02 · Hằng ngày & Ghi giờ' },
-  { code: '10', route: 'MainTabs', params: { initialTab: 'HomeTab' }, title: 'Trang chủ (4 trạng thái Vào/Ra/Tăng ca/Lưu)', section: '02 · Hằng ngày & Ghi giờ' },
+  { code: '10', route: 'MainTabs', params: { screen: 'HomeTab' }, title: 'Trang chủ (4 trạng thái Vào/Ra/Tăng ca/Lưu)', section: '02 · Hằng ngày & Ghi giờ' },
   { code: '11', route: 'LogHours11', title: 'Ghi giờ tay (bảng trượt)', section: '02 · Hằng ngày & Ghi giờ' },
   { code: '12', route: 'HomeSaved12', title: 'Trang chủ · Đã lưu giờ', section: '02 · Hằng ngày & Ghi giờ' },
-  { code: '13', route: 'MainTabs', params: { initialTab: 'CalendarTab' }, title: 'Lịch ngày công', section: '02 · Hằng ngày & Ghi giờ' },
+  { code: '13', route: 'MainTabs', params: { screen: 'CalendarTab' }, title: 'Lịch ngày công', section: '02 · Hằng ngày & Ghi giờ' },
   { code: '14', route: 'DayDetail14', params: { dateKey: '2026-11-21' }, title: 'Chi tiết ngày công', section: '02 · Hằng ngày & Ghi giờ' },
   { code: '15', route: 'Notifications15', title: 'Thông báo', section: '02 · Hằng ngày & Ghi giờ' },
   { code: '16', route: 'AccountSettings16', title: 'Tài khoản & cài đặt', section: '02 · Hằng ngày & Ghi giờ' },
 
-  { code: '17', route: 'MainTabs', params: { initialTab: 'PayslipsTab' }, title: 'Phiếu lương · Danh sách', section: '03 · Phiếu lương & Đối chiếu' },
+  { code: '17', route: 'MainTabs', params: { screen: 'PayslipsTab' }, title: 'Phiếu lương · Danh sách', section: '03 · Phiếu lương & Đối chiếu' },
   { code: '18', route: 'ScanFrame18', title: 'Chụp phiếu lương · Căn khung', section: '03 · Phiếu lương & Đối chiếu' },
   { code: '19', route: 'ScanDetected19', title: 'Chụp phiếu lương · Đã nhận diện', section: '03 · Phiếu lương & Đối chiếu' },
   { code: '20', route: 'PayslipChecking20', title: 'Phiếu lương · Đang đối chiếu', section: '03 · Phiếu lương & Đối chiếu' },
@@ -169,7 +178,7 @@ export const SCREEN_CATALOG: ScreenCatalogItem[] = [
   { code: '26', route: 'SundayOtDetail26', title: 'Chi tiết · Tăng ca Chủ nhật', section: '03 · Phiếu lương & Đối chiếu' },
   { code: '27', route: 'PayslipMatched27', title: 'Phiếu lương · Tháng 9 khớp', section: '03 · Phiếu lương & Đối chiếu' },
 
-  { code: '28', route: 'MainTabs', params: { initialTab: 'BhxhTab' }, title: 'Bảo hiểm xã hội', section: '04 · BHXH & Hành động' },
+  { code: '28', route: 'MainTabs', params: { screen: 'BhxhTab' }, title: 'Bảo hiểm xã hội', section: '04 · BHXH & Hành động' },
   { code: '29', route: 'BhxhMonthDetail29', params: { month: 6, year: 2026 }, title: 'BHXH · Chi tiết tháng', section: '04 · BHXH & Hành động' },
   { code: '30', route: 'ActionSteps30', title: 'Cách xử lý từng bước', section: '04 · BHXH & Hành động' },
   { code: '31', route: 'WriteRequest31', title: 'Soạn đề nghị', section: '04 · BHXH & Hành động' },

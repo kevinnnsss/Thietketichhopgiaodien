@@ -96,7 +96,7 @@ export const Welcome02: React.FC<NativeStackScreenProps<RootStackParamList, 'Wel
             label="Vào thẳng Trang chủ (Demo)"
             variant="text"
             compact
-            onPress={() => navigation.replace('MainTabs', { initialTab: 'HomeTab' })}
+            onPress={() => navigation.replace('MainTabs', { screen: 'HomeTab' })}
           />
         </View>
       }
@@ -644,7 +644,7 @@ export const SetupOtRates08: React.FC<NativeStackScreenProps<RootStackParamList,
             showToast('Đã lưu thiết lập lương & ca làm');
             navigation.reset({
               index: 0,
-              routes: [{ name: 'MainTabs', params: { initialTab: 'HomeTab' } }],
+              routes: [{ name: 'MainTabs', params: { screen: 'HomeTab' } }],
             });
           }}
         />

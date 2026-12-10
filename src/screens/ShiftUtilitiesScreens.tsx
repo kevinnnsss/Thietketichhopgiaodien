@@ -47,7 +47,7 @@ export const UtilitiesHub41: React.FC<NativeStackScreenProps<RootStackParamList,
           </View>
           <BottomTabBarInline
             active="CalendarTab"
-            onSelect={(tab) => navigation.navigate('MainTabs', { initialTab: tab })}
+            onSelect={(tab) => navigation.navigate('MainTabs', { screen: tab })}
           />
         </View>
       }
@@ -76,7 +76,7 @@ export const UtilitiesHub41: React.FC<NativeStackScreenProps<RootStackParamList,
             onPress={() => navigation.navigate(t.route as never)}
             style={styles.gridCard}
           >
-            <AppText variant="headline" style={{ fontSize: 15, flex: 1 }}>
+            <AppText variant="headline" numberOfLines={2} style={{ fontSize: 15, flex: 1, paddingRight: 6 }}>
               {t.title}
             </AppText>
             <ChevronRight size={18} color={Colors.primary} />
@@ -404,10 +404,11 @@ const styles = StyleSheet.create({
   gridWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    justifyContent: 'space-between',
+    rowGap: 12,
   },
   gridCard: {
-    width: '48%',
+    width: '48.2%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',

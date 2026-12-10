@@ -34,7 +34,7 @@ export const BhxhProfile65: React.FC<NativeStackScreenProps<RootStackParamList, 
           </View>
           <BottomTabBarInline
             active="BhxhTab"
-            onSelect={(tab) => navigation.navigate('MainTabs', { initialTab: tab })}
+            onSelect={(tab) => navigation.navigate('MainTabs', { screen: tab })}
           />
         </View>
       }

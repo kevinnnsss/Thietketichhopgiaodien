@@ -1,9 +1,9 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { NavigationContainer, NavigationState } from '@react-navigation/native';
 import { createNativeStackNavigator, NativeStackScreenProps } from '@react-navigation/native-stack';
 import { createBottomTabNavigator, BottomTabBarProps } from '@react-navigation/bottom-tabs';
 
-import { RootStackParamList } from '../types/navigation';
+import { RootStackParamList, TabParamList } from '../types/navigation';
 import { Colors } from '../theme/tokens';
 import { FairWorkTabBar } from '../components/Primitives';
 import { useAppState } from '../context/AppStateContext';
@@ -132,13 +132,6 @@ import {
   RestoreComplete100,
 } from '../screens/SearchBackupScreens';
 
-type TabParamList = {
-  HomeTab: undefined;
-  CalendarTab: undefined;
-  PayslipsTab: undefined;
-  BhxhTab: undefined;
-};
-
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
@@ -174,20 +167,11 @@ const CustomTabBar: React.FC<
 };
 
 const MainTabs: React.FC<NativeStackScreenProps<RootStackParamList, 'MainTabs'>> = ({
-  route,
   navigation,
 }) => {
-  const initialTab = route.params?.initialTab || 'HomeTab';
-
-  useEffect(() => {
-    if (route.params?.initialTab) {
-      (navigation as unknown as { navigate: (name: string) => void }).navigate(route.params.initialTab);
-    }
-  }, [route.params?.initialTab, navigation]);
-
   return (
     <Tab.Navigator
-      initialRouteName={initialTab}
+      initialRouteName="HomeTab"
       screenOptions={{ headerShown: false }}
       tabBar={(props) => <CustomTabBar {...props} rootNavigation={navigation} />}
     >
